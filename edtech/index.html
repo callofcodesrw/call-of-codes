@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F4F6F8" />
+
+    <title>Call of Codes EdTech — Coming soon</title>
+    <meta
+      name="description"
+      content="The Call of Codes education platform is being built: freemium and premium courses, the Vibe Coder package, AI automation and business technology programs."
+    />
+    <link rel="canonical" href="https://edtech.callofcodesrw.com/" />
+    <link rel="icon" type="image/png" href="./logo-mark.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Call of Codes" />
+    <meta property="og:title" content="Call of Codes EdTech — Coming soon" />
+    <meta
+      property="og:description"
+      content="Freemium and premium courses, Vibe Coder, AI automation and business technology programs. The education platform is being built."
+    />
+    <meta property="og:url" content="https://edtech.callofcodesrw.com/" />
+    <meta property="og:image" content="https://edtech.callofcodesrw.com/logo-mark.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!--
+      One file, no framework, no build step. Everything the page needs is
+      inline so it can be dropped on Netlify as-is — the only other asset is
+      the logo mark beside it.
+    -->
+    <style>
+      :root {
+        --primary: #2be7a3;
+        --secondary: #2e9f95;
+        --accent: #51208d;
+        --ink: #0d0f14;
+        --ink-2: #363d4d;
+        --ink-3: #6b7280;
+        --light: #f4f6f8;
+        --white: #fff;
+        --hairline: rgba(13, 15, 20, 0.09);
+        --gradient: linear-gradient(135deg, #2be7a3 0%, #2e9f95 50%, #51208d 100%);
+        --glass: rgba(255, 255, 255, 0.62);
+        --glass-edge: rgba(255, 255, 255, 0.9);
+        --shadow: 0 26px 60px -28px rgba(20, 24, 40, 0.36);
+        --font-display: 'Space Grotesk', system-ui, sans-serif;
+        --font-ui: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+        --font-label: 'Orbitron', var(--font-display);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family: var(--font-ui);
+        color: var(--ink);
+        background: var(--light);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
+      /* The same mint→indigo spheres the rest of the ecosystem uses, in CSS
+         only — no script, so the page costs nothing to load. */
+      .aurora {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .aurora span {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+        opacity: 0.4;
+        animation: drift 26s ease-in-out infinite alternate;
+      }
+
+      .aurora span:nth-child(1) {
+        width: 80vmax;
+        height: 80vmax;
+        top: -30%;
+        left: -28%;
+        background: radial-gradient(circle at 40% 38%, #2be7a3, transparent 68%);
+      }
+
+      .aurora span:nth-child(2) {
+        width: 70vmax;
+        height: 70vmax;
+        top: 45%;
+        left: 50%;
+        background: radial-gradient(circle at 40% 38%, #51208d, transparent 68%);
+        animation-duration: 33s;
+        animation-direction: alternate-reverse;
+      }
+
+      .aurora span:nth-child(3) {
+        width: 55vmax;
+        height: 55vmax;
+        top: 15%;
+        left: 62%;
+        background: radial-gradient(circle at 40% 38%, #2e9f95, transparent 68%);
+        animation-duration: 29s;
+      }
+
+      @keyframes drift {
+        to {
+          transform: translate3d(140px, 90px, 0) scale(1.2);
+        }
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(880px, 100% - 2.5rem);
+        margin: 0 auto;
+        padding: clamp(3rem, 9vw, 6rem) 0 4rem;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      header img {
+        width: 42px;
+        height: 42px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand span {
+        color: var(--secondary);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: clamp(2.5rem, 6vw, 4rem);
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--glass-edge);
+        font-family: var(--font-label);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+      }
+
+      .badge i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--primary);
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      h1 {
+        margin-top: 1.3rem;
+        font-size: clamp(2.2rem, 6.4vw, 3.8rem);
+        letter-spacing: -0.035em;
+      }
+
+      h1 em {
+        font-style: normal;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lede {
+        max-width: 56ch;
+        margin-top: 1.2rem;
+        font-size: clamp(1.02rem, 1.7vw, 1.18rem);
+        color: var(--ink-2);
+      }
+
+      .actions {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.85rem 1.5rem;
+        border-radius: 999px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s;
+      }
+
+      .btn--primary {
+        background: var(--ink);
+        color: var(--white);
+        box-shadow: 0 12px 32px -16px rgba(20, 24, 40, 0.4);
+      }
+
+      .btn--ghost {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: var(--hairline);
+        color: var(--ink);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      h2.section {
+        margin-top: clamp(3rem, 7vw, 4.5rem);
+        font-size: 1.45rem;
+      }
+
+      .section-note {
+        margin-top: 0.6rem;
+        color: var(--ink-3);
+        font-size: 0.95rem;
+      }
+
+      .grid {
+        margin-top: 1.6rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1.4rem;
+        border-radius: 20px;
+        background: var(--glass);
+        border: 1px solid var(--glass-edge);
+        backdrop-filter: saturate(180%) blur(24px);
+        -webkit-backdrop-filter: saturate(180%) blur(24px);
+      }
+
+      .card--featured {
+        background: var(--gradient);
+        border-color: transparent;
+        color: var(--white);
+        box-shadow: 0 20px 44px -22px rgba(81, 32, 141, 0.6);
+      }
+
+      .card--featured p {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .card h3 {
+        font-size: 1.06rem;
+      }
+
+      .card p {
+        font-size: 0.9rem;
+        color: var(--ink-3);
+      }
+
+      .tag {
+        align-self: flex-start;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-family: var(--font-label);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        background: rgba(43, 231, 163, 0.2);
+        color: #10715a;
+      }
+
+      .card--featured .tag {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--white);
+      }
+
+      .signup {
+        margin-top: clamp(3rem, 7vw, 4.5rem);
+        padding: clamp(1.8rem, 4vw, 2.6rem);
+        border-radius: 28px;
+        background: var(--white);
+        border: 1px solid var(--hairline);
+        box-shadow: var(--shadow);
+      }
+
+      .signup h2 {
+        font-size: 1.35rem;
+      }
+
+      .signup p {
+        margin-top: 0.6rem;
+        color: var(--ink-3);
+        font-size: 0.95rem;
+        max-width: 52ch;
+      }
+
+      form {
+        margin-top: 1.4rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      input[type='email'] {
+        flex: 1 1 260px;
+        min-width: 0;
+        padding: 0.85rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(13, 15, 20, 0.16);
+        background: var(--light);
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+
+      input[type='email']:focus {
+        outline: none;
+        border-color: var(--secondary);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(46, 159, 149, 0.16);
+      }
+
+      /* Netlify's honeypot field: hidden from people, visible to bots. */
+      .hp {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+
+      .fine {
+        margin-top: 0.9rem;
+        font-size: 0.8rem;
+        color: var(--ink-3);
+      }
+
+      .thanks {
+        display: none;
+        margin-top: 1.2rem;
+        padding: 0.9rem 1.1rem;
+        border-radius: 14px;
+        background: rgba(43, 231, 163, 0.14);
+        border: 1px solid rgba(43, 231, 163, 0.4);
+        font-size: 0.9rem;
+        color: #0f5f4c;
+      }
+
+      .thanks.is-on {
+        display: block;
+      }
+
+      footer {
+        margin-top: clamp(3rem, 7vw, 4.5rem);
+        padding-top: 1.6rem;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem 1.4rem;
+        font-size: 0.84rem;
+        color: var(--ink-3);
+      }
+
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+      }
+
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div class="wrap">
+      <header>
+        <img src="./logo-mark.png" alt="" width="42" height="42" />
+        <p class="brand">Call<span>of</span>Codes <strong>EdTech</strong></p>
+      </header>
+
+      <main>
+        <p class="badge"><i></i> Under development</p>
+
+        <h1>The education platform is <em>being built</em>.</h1>
+
+        <p class="lede">
+          Call of Codes is putting its project-based training online: structured learning journeys
+          you can start on your own time, built the same way we teach in Kigali — you finish with
+          something that runs, not a folder of notes.
+        </p>
+
+        <div class="actions">
+          <a class="btn btn--primary" href="#notify">Tell me when it opens</a>
+          <a class="btn btn--ghost" href="https://callofcodesrw.com">Back to callofcodesrw.com</a>
+        </div>
+
+        <h2 class="section">What it opens with</h2>
+        <p class="section-note">
+          Five ways in, from a free first course to a sponsored programme for an organisation.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <span class="tag">Free</span>
+            <h3>Freemium courses</h3>
+            <p>
+              Free entry points into programming and practical development — enough to find out
+              whether this is for you.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Premium courses</h3>
+            <p>
+              Deeper, structured tracks with guided projects, review, and a defined outcome at the
+              end of each one.
+            </p>
+          </article>
+
+          <article class="card card--featured">
+            <span class="tag">Flagship</span>
+            <h3>Vibe Coder package</h3>
+            <p>
+              AI-assisted development done properly: rapid prototyping, frontend, backend,
+              deployment and debugging — with enough understanding to stay in control of what you
+              ship.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>AI automation</h3>
+            <p>
+              Workflow automation, AI-powered business processes and the architecture behind them,
+              taught as implementation rather than theory.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Sponsorship available</span>
+            <h3>Business package</h3>
+            <p>
+              Technology training for organisations: upskill a team, automate a process, and build
+              the capacity to keep it running. Sponsored places for qualifying cohorts.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Certificates</h3>
+            <p>
+              Selected programmes issue a certificate when their published completion criteria are
+              met. Criteria are stated per programme — not every programme carries one.
+            </p>
+          </article>
+        </div>
+
+        <section class="signup" id="notify">
+          <h2>Be first through the door</h2>
+          <p>
+            Leave your email and we will tell you when the platform opens, along with which
+            courses are free at launch. Nothing else — no newsletter.
+          </p>
+
+          <!--
+            Netlify Forms: the `netlify` attribute is all the platform needs to
+            capture submissions. `form-name` makes it work when JavaScript
+            submits it, and `bot-field` is the honeypot.
+          -->
+          <form
+            name="edtech-waitlist"
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            id="waitlist"
+          >
+            <input type="hidden" name="form-name" value="edtech-waitlist" />
+            <p class="hp">
+              <label>Leave this empty: <input name="bot-field" tabindex="-1" /></label>
+            </p>
+
+            <label class="hp" for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+            <button class="btn btn--primary" type="submit">Notify me</button>
+          </form>
+
+          <p class="thanks" id="thanks" role="status">
+            Thank you — you are on the list. We will be in touch when the platform opens.
+          </p>
+
+          <p class="fine">
+            Prefer to talk to a person? Email
+            <a href="mailto:hello@callofcodesrw.com">hello@callofcodesrw.com</a> or message
+            <a href="https://wa.me/250793754490" rel="noopener">+250 793 754 490</a> on WhatsApp.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <p>© <span id="year">2026</span> Call of Codes · Kigali, Rwanda</p>
+        <nav>
+          <a href="https://callofcodesrw.com">Main site</a>
+          <a href="https://arena.callofcodesrw.com" rel="noopener">The Arena</a>
+          <a href="https://www.instagram.com/callofcodes_/" rel="noopener">@callofcodes_</a>
+          <a href="https://aba1.art" rel="noopener">A1A</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear()
+
+      // Submit in the background so the visitor stays on the page. If anything
+      // goes wrong — including the page being hosted somewhere that is not
+      // Netlify — the form falls back to a normal POST rather than silently
+      // losing the address.
+      var form = document.getElementById('waitlist')
+      form.addEventListener('submit', function (event) {
+        if (!form.reportValidity()) return
+        event.preventDefault()
+
+        var body = new URLSearchParams(new FormData(form)).toString()
+        fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body,
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('rejected')
+            form.style.display = 'none'
+            document.getElementById('thanks').classList.add('is-on')
+          })
+          .catch(function () {
+            form.submit()
+          })
+      })
+    </script>
+  </body>
+</html>

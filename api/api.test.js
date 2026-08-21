@@ -1,0 +1,286 @@
+/**
+ * API tests.
+ *
+ * The handlers are plain (req, res) functions, so they are exercised directly
+ * with fakes rather than over HTTP — no server, no port, and it runs the same
+ * on a laptop and in CI.
+ *
+ *   npm test
+ */
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { rm } from 'node:fs/promises'
+import { Readable } from 'node:stream'
+
+// Configure the environment before anything reads it at import time.
+const DATA_DIR = new URL('../.data-test/', import.meta.url).pathname.slice(1)
+process.env.DATA_DIR = DATA_DIR
+process.env.SESSION_SECRET = 'test-secret-that-is-long-enough'
+delete process.env.VERCEL
+delete process.env.KV_REST_API_URL
+delete process.env.SMTP_HOST
+
+const { hashPassword, verifyPassword, readSession, signSession } = await import('./_lib/auth.js')
+
+process.env.ADMIN_EMAIL = 'boss@callofcodesrw.com'
+process.env.ADMIN_PASSWORD_HASH = hashPassword('a-good-long-password')
+
+const apply = (await import('./apply.js')).default
+const contact = (await import('./contact.js')).default
+const content = (await import('./content.js')).default
+const admin = (await import('./admin/[...path].js')).default
+
+/* ── Fakes ───────────────────────────────────────────────────────────────── */
+
+function mockReq({ method = 'GET', url = '/', body, query = {}, cookies } = {}) {
+  // A real request stream yields Buffers, so the fake must too.
+  const stream = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))])
+  stream.method = method
+  stream.url = url
+  stream.query = query
+  stream.headers = cookies ? { cookie: cookies } : {}
+  stream.socket = { remoteAddress: `10.0.0.${Math.floor(Math.random() * 250)}` }
+  return stream
+}
+
+function mockRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    payload: null,
+    setHeader(key, value) {
+      this.headers[key.toLowerCase()] = value
+    },
+    getHeader(key) {
+      return this.headers[key.toLowerCase()]
+    },
+    end(text) {
+      this.payload = text ? JSON.parse(text) : null
+    },
+  }
+}
+
+async function call(handler, options) {
+  const res = mockRes()
+  await handler(mockReq(options), res)
+  return res
+}
+
+test.after(async () => {
+  await rm(DATA_DIR, { recursive: true, force: true })
+})
+
+/* ── Passwords and sessions ──────────────────────────────────────────────── */
+
+test('a password verifies against its own hash and nothing else', () => {
+  const hash = hashPassword('correct horse battery staple')
+  assert.equal(verifyPassword('correct horse battery staple', hash), true)
+  assert.equal(verifyPassword('correct horse battery stapl', hash), false)
+  assert.equal(verifyPassword('', hash), false)
+  // Two hashes of the same password differ: the salt is doing its job.
+  assert.notEqual(hash, hashPassword('correct horse battery staple'))
+})
+
+test('a tampered session token is rejected', () => {
+  const token = signSession({ email: 'a@b.c', exp: Date.now() + 60_000 })
+  assert.equal(readSession(token).email, 'a@b.c')
+
+  const [body, mac] = token.split('.')
+  assert.equal(readSession(`${body}x.${mac}`), null, 'payload edit must fail')
+  assert.equal(readSession(`${body}.${mac.slice(0, -1)}a`), null, 'signature edit must fail')
+})
+
+test('an expired session is rejected', () => {
+  assert.equal(readSession(signSession({ email: 'a@b.c', exp: Date.now() - 1 })), null)
+})
+
+/* ── Public endpoints ────────────────────────────────────────────────────── */
+
+test('GET /api/content serves the full document', async () => {
+  const res = await call(content, { method: 'GET', url: '/api/content' })
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.payload.ok, true)
+  assert.ok(res.payload.content.programs.length > 0)
+  assert.equal(res.payload.content.settings.brand, 'Call of Codes')
+})
+
+test('POST /api/apply stores a valid application', async () => {
+  const res = await call(apply, {
+    method: 'POST',
+    url: '/api/apply',
+    body: {
+      name: 'Aline Uwase',
+      email: 'aline@example.com',
+      program: 'Frontend Foundations',
+      motivation: 'I want to build a school timetable app.',
+    },
+  })
+
+  assert.equal(res.statusCode, 201)
+  assert.equal(res.payload.ok, true)
+  assert.equal(res.payload.stored, true)
+  assert.match(res.payload.id, /^app_/)
+})
+
+test('POST /api/apply rejects a bad email and a missing program', async () => {
+  const bad = await call(apply, {
+    method: 'POST',
+    url: '/api/apply',
+    body: { name: 'X', email: 'not-an-email', program: 'Frontend Foundations', motivation: 'hi' },
+  })
+  assert.equal(bad.statusCode, 422)
+
+  const noProgram = await call(apply, {
+    method: 'POST',
+    url: '/api/apply',
+    body: { name: 'X', email: 'x@example.com', motivation: 'hi' },
+  })
+  assert.equal(noProgram.statusCode, 422)
+})
+
+test('the honeypot swallows a bot without storing anything', async () => {
+  const res = await call(apply, {
+    method: 'POST',
+    url: '/api/apply',
+    body: { name: 'Bot', email: 'bot@example.com', program: 'X', company: 'Spam Inc' },
+  })
+  assert.equal(res.statusCode, 201)
+  assert.equal(res.payload.id, 'received', 'must not create a real record')
+})
+
+test('POST /api/contact stores a consulting request', async () => {
+  const res = await call(contact, {
+    method: 'POST',
+    url: '/api/contact',
+    body: {
+      name: 'Jean Rukundo',
+      email: 'jean@example.com',
+      kind: 'consulting',
+      message: 'We need to automate our stock reporting.',
+    },
+  })
+  assert.equal(res.statusCode, 201)
+  assert.equal(res.payload.stored, true)
+})
+
+test('GET on a POST-only endpoint is refused', async () => {
+  const res = await call(apply, { method: 'GET', url: '/api/apply' })
+  assert.equal(res.statusCode, 405)
+})
+
+/* ── Admin ───────────────────────────────────────────────────────────────── */
+
+test('admin endpoints refuse an unauthenticated request', async () => {
+  for (const path of ['stats', 'applications', 'messages', 'content']) {
+    const res = await call(admin, { method: 'GET', url: `/api/admin/${path}`, query: { path: [path] } })
+    assert.equal(res.statusCode, 401, `${path} must be protected`)
+  }
+})
+
+test('a wrong password does not sign anyone in', async () => {
+  const res = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'wrong' },
+  })
+  assert.equal(res.statusCode, 401)
+  assert.equal(res.getHeader('set-cookie'), undefined)
+})
+
+test('a correct password issues an HttpOnly session cookie', async () => {
+  const res = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'a-good-long-password' },
+  })
+
+  assert.equal(res.statusCode, 200)
+  const cookie = res.getHeader('set-cookie')
+  assert.match(cookie, /^coc_admin=/)
+  assert.match(cookie, /HttpOnly/)
+  assert.match(cookie, /SameSite=Lax/)
+})
+
+test('a signed-in admin sees real counts and can change a status', async () => {
+  const login = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'a-good-long-password' },
+  })
+  const cookies = login.getHeader('set-cookie').split(';')[0]
+
+  const stats = await call(admin, {
+    method: 'GET',
+    url: '/api/admin/stats',
+    query: { path: ['stats'] },
+    cookies,
+  })
+  assert.equal(stats.statusCode, 200)
+  assert.ok(stats.payload.applications.total >= 1, 'counts come from stored rows')
+
+  const list = await call(admin, {
+    method: 'GET',
+    url: '/api/admin/applications',
+    query: { path: ['applications'] },
+    cookies,
+  })
+  const first = list.payload.rows[0]
+
+  const patched = await call(admin, {
+    method: 'PATCH',
+    url: '/api/admin/applications',
+    query: { path: ['applications'] },
+    cookies,
+    body: { id: first.id, status: 'shortlisted', notes: 'Strong motivation.' },
+  })
+  assert.equal(patched.payload.row.status, 'shortlisted')
+  assert.equal(patched.payload.row.notes, 'Strong motivation.')
+
+  const bogus = await call(admin, {
+    method: 'PATCH',
+    url: '/api/admin/applications',
+    query: { path: ['applications'] },
+    cookies,
+    body: { id: first.id, status: 'promoted-to-ceo' },
+  })
+  assert.equal(bogus.statusCode, 422, 'an unknown status is refused')
+})
+
+test('content saved through the CMS comes back from the public endpoint', async () => {
+  const login = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'a-good-long-password' },
+  })
+  const cookies = login.getHeader('set-cookie').split(';')[0]
+
+  const saved = await call(admin, {
+    method: 'PUT',
+    url: '/api/admin/content',
+    query: { path: ['content'] },
+    cookies,
+    body: { content: { settings: { tagline: 'Build. Learn. Ship.' } } },
+  })
+  assert.equal(saved.statusCode, 200)
+  assert.equal(saved.payload.content.settings.tagline, 'Build. Learn. Ship.')
+  // A partial save must not blank the rest of the document.
+  assert.ok(saved.payload.content.programs.length > 0)
+
+  const published = await call(content, { method: 'GET', url: '/api/content' })
+  assert.equal(published.payload.content.settings.tagline, 'Build. Learn. Ship.')
+  assert.equal(published.payload.source, 'cms')
+
+  await call(admin, {
+    method: 'POST',
+    url: '/api/admin/content/reset',
+    query: { path: ['content', 'reset'] },
+    cookies,
+  })
+  const afterReset = await call(content, { method: 'GET', url: '/api/content' })
+  assert.equal(afterReset.payload.source, 'defaults')
+})

@@ -1,0 +1,21 @@
+# Netlify deploy for the Call of Codes education placeholder.
+#
+# There is no build step: publish this folder as-is. Drag it onto
+# app.netlify.com/drop, or connect the repo and set the base directory to
+# `edtech`. Then point the edtech.callofcodesrw.com DNS record at the site.
+
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/logo-mark.png"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

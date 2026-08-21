@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Source for public/og.png — the 1200×630 card that appears when the site
+      is shared. Rendered to PNG by `npm run og`, so the artwork stays editable
+      text rather than a binary nobody can change.
+    -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Orbitron:wght@700&family=Space+Grotesk:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 68px 72px;
+        background: #f4f6f8;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #0d0f14;
+      }
+
+      /* The same mint→indigo backdrop the site uses, held to the right so the
+         type never sits on top of a colour field. */
+      .wash,
+      .sphere {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .wash {
+        filter: blur(90px);
+      }
+
+      .w1 {
+        width: 620px;
+        height: 620px;
+        top: -220px;
+        right: -140px;
+        background: radial-gradient(circle at 40% 38%, #2be7a3, transparent 68%);
+        opacity: 0.5;
+      }
+
+      .w2 {
+        width: 560px;
+        height: 560px;
+        bottom: -240px;
+        right: 40px;
+        background: radial-gradient(circle at 40% 38%, #51208d, transparent 68%);
+        opacity: 0.34;
+      }
+
+      .sphere {
+        background: radial-gradient(circle at 30% 26%, #fff 0%, #5befb8 26%, #4b2e9e 78%);
+        box-shadow: 0 30px 60px -30px rgba(20, 24, 40, 0.4);
+      }
+
+      .s1 {
+        width: 180px;
+        height: 180px;
+        top: 96px;
+        right: 96px;
+      }
+
+      .s2 {
+        width: 86px;
+        height: 86px;
+        bottom: 120px;
+        right: 268px;
+        opacity: 0.85;
+      }
+
+      header,
+      main,
+      footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      header img {
+        width: 52px;
+        height: 52px;
+      }
+
+      .word {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .word span {
+        color: #2e9f95;
+      }
+
+      h1 {
+        max-width: 15ch;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 74px;
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+      }
+
+      h1 em {
+        font-style: normal;
+        background: linear-gradient(135deg, #2be7a3 0%, #2e9f95 45%, #51208d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 19px;
+        font-weight: 500;
+        color: #363d4d;
+      }
+
+      .tag {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #fff;
+        background: linear-gradient(135deg, #2be7a3 0%, #2e9f95 50%, #51208d 100%);
+        padding: 7px 15px;
+        border-radius: 999px;
+      }
+
+      .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #98a1b0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wash w1"></div>
+    <div class="wash w2"></div>
+    <div class="sphere s1"></div>
+    <div class="sphere s2"></div>
+
+    <header>
+      <img src="../public/icon-512.png" alt="" />
+      <p class="word">Call<span>of</span>Codes</p>
+    </header>
+
+    <main>
+      <h1>From learning to building. <em>From projects to opportunity.</em></h1>
+    </main>
+
+    <footer>
+      <span class="tag">Kigali, Rwanda</span>
+      <span>Project-based training</span>
+      <span class="dot"></span>
+      <span>AI adoption</span>
+      <span class="dot"></span>
+      <span>Software development</span>
+      <span class="dot"></span>
+      <span>callofcodesrw.com</span>
+    </footer>
+  </body>
+</html>

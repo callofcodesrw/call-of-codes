@@ -1,23 +1,19 @@
-const ITEMS = [
-  'SOFTWARE DEV',
-  'IOT & AI',
-  'INTERNSHIPS',
-  'TRAINING',
-  'SOLUTIONS',
-  'KIGALI',
-  'CALL OF CODES',
-]
-
-export default function Marquee() {
-  const content = [...ITEMS, ...ITEMS]
+/**
+ * The scrolling band between sections. The list is duplicated so the strip
+ * meets itself seamlessly, and the animation is pure CSS — a decorative
+ * element should not hold a JavaScript frame budget, and `prefers-reduced-
+ * motion` can then stop it in the stylesheet where it belongs.
+ */
+export default function Marquee({ items }) {
+  const doubled = [...items, ...items]
 
   return (
-    <div className="marquee-wrap">
-      <div className="marquee-inner">
-        {content.map((item, i) => (
-          <span className="m-item" key={`${item}-${i}`}>
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee__track">
+        {doubled.map((item, index) => (
+          <span className="marquee__item" key={`${item}-${index}`}>
             {item}
-            <b>//</b>
+            <i />
           </span>
         ))}
       </div>

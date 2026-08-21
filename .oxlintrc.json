@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": ["react", "unicorn"],
+  "env": { "browser": true, "es2024": true, "node": true },
+  "rules": {
+    "no-unused-vars": "error",
+    "no-undef": "error",
+    "react/jsx-key": "error",
+    "react/no-children-prop": "error"
+  },
+  "ignorePatterns": ["dist", "node_modules", "edtech"]
+}

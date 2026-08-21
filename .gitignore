@@ -1,1 +1,18 @@
 node_modules
+dist
+dist-ssr
+.vercel
+.netlify
+
+# Secrets — never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local JSON store used by `npm run dev` only.
+.data
+
+.DS_Store
+*.local
+npm-debug.log*
