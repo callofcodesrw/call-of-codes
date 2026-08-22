@@ -88,7 +88,7 @@ export function wrap(title, body) {
         ${paragraphs}
       </td></tr>
       <tr><td style="padding:16px 28px 26px;border-top:1px solid rgba(13,15,20,.08);font-size:12px;color:#6b7280">
-        Call of Codes · Kigali, Rwanda · <a href="https://callofcodesrw.com" style="color:#51208d">callofcodesrw.com</a>
+        Call of Codes · Kigali, Rwanda · <a href="https://www.callofcodesrw.com" style="color:#51208d">callofcodesrw.com</a>
       </td></tr>
     </table>
   </td></tr></table>

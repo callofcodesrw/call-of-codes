@@ -23,7 +23,7 @@ export async function notifyTeam({ subject, intro, fields, replyTo, adminPath })
   return send({
     to: inbox(),
     subject,
-    text: `${intro}\n\n${fieldsToText(fields)}\n\nOpen it in the dashboard: https://callofcodesrw.com${adminPath}`,
+    text: `${intro}\n\n${fieldsToText(fields)}\n\nOpen it in the dashboard: https://www.callofcodesrw.com${adminPath}`,
     replyTo,
   })
 }

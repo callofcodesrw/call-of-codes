@@ -12,7 +12,7 @@
 
 /** Every destination outside this codebase, in one place. */
 export const links = {
-  main: 'https://callofcodesrw.com',
+  main: 'https://www.callofcodesrw.com',
   edtech: 'https://edtech.callofcodesrw.com',
   arena: 'https://arena.callofcodesrw.com',
   a1a: 'https://aba1.art',
@@ -552,8 +552,23 @@ export const defaults = {
       },
     ],
     certificates: {
-      title: 'Certificates',
+      title: 'Certificates you can prove',
       text: 'Selected programmes issue a certificate when the completion criteria for that programme are met — attendance, submitted project work and assessment. Criteria are published per programme, and not every programme carries a certificate.',
+      // Kept as separate fields rather than one paragraph: the verification
+      // mechanism and the fee are the two things people actually ask about,
+      // and each needs to be editable in /admin without rewriting the other.
+      verification:
+        'Every certificate we issue carries an embedded QR code. Scanning it opens the record for that certificate — the holder, the programme and the date it was awarded — so an employer, a university or an internship supervisor can confirm it is real in seconds instead of emailing us. A certificate with no scannable code did not come from us.',
+      signing:
+        'Certificates are signed and stamped by Call of Codes. For internships and school-supervised placements we also complete, sign and stamp your institution’s own forms and receive supervision visits.',
+      fees:
+        'Issuing, signing and verified reissue may carry a fee, charged after the training, internship or course is complete — never before. Whether a fee applies and what it is depends on the programme; the team confirms it with you in writing before anything is issued.',
+      points: [
+        { id: 'qr', icon: 'ShieldCheck', title: 'QR-verified', text: 'Scan the code, see the record. No phone call, no email chain.' },
+        { id: 'signed', icon: 'FileText', title: 'Signed & stamped', text: 'Including your institution’s own internship and supervision forms.' },
+        { id: 'earned', icon: 'ListChecks', title: 'Earned, not attended', text: 'Published completion criteria — project work and assessment, not a register.' },
+        { id: 'fee', icon: 'Coins', title: 'Any fee comes after', text: 'Charges, where they apply, are confirmed in writing once you have finished.' },
+      ],
     },
   },
 
@@ -722,7 +737,12 @@ export const defaults = {
     {
       id: 'certificate',
       q: 'Do I get a certificate?',
-      a: 'Selected programmes issue a certificate when the published completion criteria for that programme are met. The project you finish tends to matter more in a room than the certificate does.',
+      a: 'Selected programmes issue one when the published completion criteria are met. It is signed, stamped, and carries an embedded QR code so anyone can scan it and confirm the record is genuine. The project you finish still tends to matter more in a room than the certificate does.',
+    },
+    {
+      id: 'certificate-cost',
+      q: 'Does the certificate cost anything?',
+      a: 'It may. Issuing, signing and verified reissue can carry a fee, and it is charged after the training, internship or course — never up front. Whether one applies depends on the programme, and the team confirms it with you in writing before anything is issued.',
     },
     {
       id: 'ai',

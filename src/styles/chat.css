@@ -1,0 +1,352 @@
+/* ── Assistant ────────────────────────────────────────────────────────────
+   The corner widget. Two states and no third: a pill, or a pill plus a panel
+   docked above it. It sits under the skip link (300) and above the mobile nav
+   drawer (200) — a visitor who opens the assistant is looking at the
+   assistant.                                                               */
+
+.chat {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+  font-family: var(--font-ui);
+}
+
+/* ── Launcher ───────────────────────────────────────────────────────────── */
+
+.chat__launcher {
+  order: 2; /* below the panel, whatever order the DOM is in */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: var(--control-h-lg);
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+  color: var(--white);
+  font-weight: 650;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-lift);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.chat__launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 30px 64px -26px rgba(20, 24, 40, 0.5);
+}
+
+.chat__launcher:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.chat.is-open .chat__launcher {
+  background: var(--white);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ── Panel ──────────────────────────────────────────────────────────────── */
+
+.chat__panel {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(384px, calc(100vw - 2rem));
+  max-height: min(560px, calc(100dvh - 8rem));
+  overflow: hidden;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-xl);
+  background: var(--glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-lift);
+  animation: chat-in 0.28s var(--ease) both;
+}
+
+.chat__panel[hidden] {
+  display: none;
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__panel {
+    animation: none;
+  }
+
+  .chat__launcher {
+    transition: none;
+  }
+}
+
+.chat__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--white);
+}
+
+.chat__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.chat__sub {
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.chat__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+  height: var(--control-h-sm);
+  padding: 0 0.65rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  color: var(--ink-3);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.chat__ghost:hover {
+  color: var(--ink);
+  border-color: var(--hairline-strong);
+}
+
+/* ── Transcript ─────────────────────────────────────────────────────────── */
+
+.chat__log {
+  flex: 1;
+  min-height: 140px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  scrollbar-width: thin;
+}
+
+.chat__msg {
+  max-width: 88%;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--r-md);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-wrap; /* the model's own paragraph breaks */
+  overflow-wrap: anywhere; /* a pasted URL must not widen the panel */
+}
+
+.chat__msg--assistant {
+  align-self: flex-start;
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  border-bottom-left-radius: 6px;
+}
+
+.chat__msg--user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--white);
+  border-bottom-right-radius: 6px;
+}
+
+.chat__msg--user a,
+.chat__msg--assistant a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.chat__msg--assistant a {
+  color: var(--accent);
+}
+
+/* Three dots while the first token is in flight. Static under reduced
+   motion — it still reads as "waiting", it just does not move. */
+.chat__typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 0.15rem 0;
+}
+
+.chat__typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-4);
+  animation: chat-blink 1.2s infinite ease-in-out;
+}
+
+.chat__typing i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.chat__typing i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes chat-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__typing i {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.chat__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--r-sm);
+  background: rgba(192, 86, 60, 0.09);
+  color: var(--danger-ink);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.chat__error .icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ── Suggested questions ────────────────────────────────────────────────── */
+
+.chat__suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.chat__chip {
+  max-width: 100%;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.chat__chip:hover {
+  border-color: var(--secondary);
+  color: var(--ink);
+}
+
+/* ── Composer ───────────────────────────────────────────────────────────── */
+
+.chat__composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  border-top: 1px solid var(--hairline);
+  background: var(--white);
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 0.85rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--light);
+  font-size: 0.875rem;
+}
+
+.chat__input:focus-visible {
+  outline: none;
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(46, 159, 149, 0.18);
+}
+
+.chat__input:disabled {
+  opacity: 0.6;
+}
+
+.chat__send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: var(--r-sm);
+  background: var(--brand-gradient);
+  color: var(--white);
+}
+
+.chat__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat__foot {
+  padding: 0 0.95rem 0.8rem;
+  background: var(--white);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--ink-4);
+}
+
+.chat__foot a {
+  color: var(--ink-3);
+  text-decoration: underline;
+}
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  /* The label is the only thing that goes; the target stays finger-sized. */
+  .chat__launcher-label {
+    display: none;
+  }
+
+  .chat__launcher {
+    width: var(--control-h-lg);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .chat__panel {
+    width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 7rem);
+  }
+}

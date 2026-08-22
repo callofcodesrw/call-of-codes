@@ -67,15 +67,34 @@ export default function Education() {
         tone="panel"
         width="narrow"
       >
-        <div className="card card--glass">
+        <div className="certs">
+          {education.certificates.points.map((point) => (
+            <article className="cert" key={point.id}>
+              <span className="cert__icon">
+                <Icon name={point.icon} size={19} />
+              </span>
+              <h3>{point.title}</h3>
+              <p>{point.text}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="card card--glass cert__detail">
+          <h3>
+            <Icon name="ShieldCheck" size={17} />
+            Verifying a certificate
+          </h3>
+          <p>{education.certificates.verification}</p>
+          <p>{education.certificates.signing}</p>
+          <h3>
+            <Icon name="Coins" size={17} />
+            What it costs
+          </h3>
+          <p>{education.certificates.fees}</p>
           <ul className="ticks">
             <li>
               <Icon name="Check" size={15} />
               Criteria are published on each programme before you enrol
-            </li>
-            <li>
-              <Icon name="Check" size={15} />
-              Attendance, submitted project work and assessment all count
             </li>
             <li>
               <Icon name="Check" size={15} />

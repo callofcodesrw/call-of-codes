@@ -3,6 +3,7 @@ import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Aurora from './components/Aurora'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
+import Chat from './components/Chat'
 import Icon from './lib/icons'
 import { ContentProvider } from './lib/content'
 
@@ -73,6 +74,9 @@ function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      {/* Public pages only. The admin has its own chrome, and staff have the
+          content itself — an assistant that summarises it would be noise. */}
+      <Chat />
     </>
   )
 }

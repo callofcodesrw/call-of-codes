@@ -700,3 +700,71 @@
     gap: 0.3rem;
   }
 }
+
+/* ── Certificates ─────────────────────────────────────────────────────────
+   Four short claims, then the detail. The claims answer the question people
+   actually arrive with ("is it real, and what will it cost me"); the panel
+   below is for the person who wants the whole answer.                      */
+
+.certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+
+.cert {
+  padding: 1.1rem 1.15rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--hairline);
+  background: var(--white);
+  box-shadow: var(--shadow-tight);
+}
+
+.cert__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 0.7rem;
+  border-radius: var(--r-sm);
+  background: var(--brand-gradient);
+  color: var(--white);
+}
+
+.cert h3 {
+  font-size: 0.98rem;
+  margin-bottom: 0.3rem;
+}
+
+.cert p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.cert__detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.cert__detail h3 + p,
+.cert__detail p + p {
+  margin-bottom: 0.85rem;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.cert__detail p + h3 {
+  margin-top: 0.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.cert__detail .ticks {
+  margin-top: 0.4rem;
+}
