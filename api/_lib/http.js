@@ -64,9 +64,16 @@ export function handler(fn) {
     try {
       await fn(req, res)
     } catch (err) {
-      const status = err instanceof HttpError ? err.status : 500
+      // An HttpError is a message we chose to send; anything else is a bug,
+      // and its message could name a file path, a query or a credential. So
+      // the distinction is deliberate-vs-unexpected, not 4xx-vs-5xx: a
+      // deliberate 503 ("this deployment is read-only, here is the fix") is
+      // exactly the text the caller needs, and scrubbing it left the admin
+      // staring at "something went wrong" with nothing to act on.
+      const deliberate = err instanceof HttpError
+      const status = deliberate ? err.status : 500
       if (status >= 500) console.error('[api]', req.url, err?.message)
-      fail(res, status, status >= 500 ? 'Something went wrong on our side.' : err.message)
+      fail(res, status, deliberate ? err.message : 'Something went wrong on our side.')
     }
   }
 }
@@ -86,6 +93,20 @@ export function clean(value, max = 2000) {
 
 export function isEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)
+}
+
+/**
+ * A phone number we could actually dial or message.
+ *
+ * Deliberately permissive about shape — people write 0788 123 456,
+ * +250 788 123 456 and (250) 788-123-456 and all three are the same number.
+ * What it checks is that enough digits are there: 7 is the shortest national
+ * number in use, 15 is the E.164 maximum.
+ */
+export function isPhone(value) {
+  if (!/^[+()\-.\s\d]+$/.test(value)) return false
+  const digits = value.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15
 }
 
 /** Escape for interpolation into the HTML half of an email. */

@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "npm run lint && node --test test/*.test.js",
     "e2e": "node scripts/e2e.mjs",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "e2e:admin": "node scripts/e2e-admin.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.0",

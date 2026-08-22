@@ -33,9 +33,18 @@ edtech/               the standalone Netlify placeholder page
 npm install
 npm run dev        # http://localhost:5173 — the API runs too, via a Vite plugin
 npm run build      # production build + prerender
-npm test           # lint + API tests
+npm test           # lint + 49 API tests
+npm run e2e        # 48 layout checks, 16 routes x 3 viewports, real Chrome
+npm run e2e:admin  # 72 checks — clicks through the whole admin, real Chrome
 npm run lint
 ```
+
+`npm run e2e:admin` is the one that matters before a release. It starts its
+own dev server with its own data file and its own credentials, then signs in,
+submits an application, clicks every decision button and re-reads each one
+from the server, saves a note and reloads to confirm it stuck, searches,
+filters, edits and resets the CMS, deletes a record and signs out. It touches
+nothing real and sends no mail.
 
 `npm run dev` runs the real API against `data/data.json` and loads `.env`, so
 the whole flow — apply, admin, edit content, send email — works exactly as it

@@ -179,19 +179,13 @@ export default function Inbox({ endpoint, statuses, kinds, title, lede, columns,
                 </button>
               </header>
 
-              <div className="statusbar">
-                {statuses.map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    className={`statusbar__btn${selected.status === status ? ' is-on' : ''}`}
-                    disabled={saving}
-                    onClick={() => update(selected.id, { status })}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
+              <Decision
+                statuses={statuses}
+                current={selected.status}
+                saving={saving}
+                readOnly={state.storage ? !state.storage.writable : false}
+                onChoose={(status) => update(selected.id, { status })}
+              />
 
               <dl className="kv kv--wide">{detail(selected)}</dl>
 
@@ -209,6 +203,92 @@ export default function Inbox({ endpoint, statuses, kinds, title, lede, columns,
       </div>
     </div>
   )
+}
+
+/**
+ * The decision control.
+ *
+ * This is the one thing the screen exists for, so it says what it is, shows
+ * where the record stands now, and offers every other outcome as a single
+ * click. It used to be an unlabelled row of identical grey pills, which read
+ * as filter chips rather than as the decision — you could not tell what the
+ * current status was, or that the row was clickable at all.
+ *
+ * Colour matches the dots in the list, but never carries the meaning alone:
+ * the current status is spelled out above and marked with aria-pressed.
+ */
+function Decision({ statuses, current, saving, readOnly, onChoose }) {
+  return (
+    <section className="decision" aria-labelledby="decision-heading">
+      <div className="decision__head">
+        <h3 id="decision-heading">Decision</h3>
+        <p>
+          Currently{' '}
+          <strong className={`decision__now decision__now--${current}`}>{LABELS[current] || current}</strong>
+        </p>
+      </div>
+
+      <div className="decision__row" role="group" aria-label="Set status">
+        {statuses.map((status) => {
+          const active = current === status
+          return (
+            <button
+              key={status}
+              type="button"
+              className={`decision__btn decision__btn--${status}${active ? ' is-on' : ''}`}
+              aria-pressed={active}
+              disabled={saving || readOnly || active}
+              title={HINTS[status] || `Mark as ${status}`}
+              onClick={() => onChoose(status)}
+            >
+              <Icon name={ICONS[status] || 'Circle'} size={14} />
+              {LABELS[status] || status}
+            </button>
+          )
+        })}
+      </div>
+
+      {readOnly && <p className="decision__note">This deployment is read-only, so decisions cannot be saved.</p>}
+    </section>
+  )
+}
+
+/** Sentence case, because these are read as words, not as enum values. */
+const LABELS = {
+  new: 'New',
+  reviewing: 'Reviewing',
+  shortlisted: 'Shortlisted',
+  accepted: 'Accepted',
+  waitlisted: 'Waitlisted',
+  declined: 'Declined',
+  open: 'Open',
+  answered: 'Answered',
+  closed: 'Closed',
+}
+
+const ICONS = {
+  new: 'Sparkles',
+  reviewing: 'Eye',
+  shortlisted: 'Star',
+  accepted: 'Check',
+  waitlisted: 'Clock',
+  declined: 'X',
+  open: 'MessageCircle',
+  answered: 'Reply',
+  closed: 'Archive',
+}
+
+/** What each decision means, so nobody has to guess between two similar ones. */
+const HINTS = {
+  new: 'Not looked at yet',
+  reviewing: 'Being read now',
+  shortlisted: 'A likely yes, pending a conversation',
+  accepted: 'Offered a place',
+  waitlisted: 'Good, but no place in this intake',
+  declined: 'Not this time',
+  open: 'Needs a reply',
+  answered: 'Replied to, may continue',
+  closed: 'Finished, no reply needed',
 }
 
 function Notes({ value, onSave, saving }) {

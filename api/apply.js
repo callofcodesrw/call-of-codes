@@ -6,7 +6,7 @@
  */
 
 import { newId } from './_lib/store.js'
-import { allow, clean, handler, isEmail, json, rateLimit, readJson } from './_lib/http.js'
+import { allow, clean, handler, isEmail, isPhone, json, rateLimit, readJson } from './_lib/http.js'
 import { acknowledge, firstName, notifyTeam, record } from './_lib/submissions.js'
 
 export default handler(async (req, res) => {
@@ -37,13 +37,11 @@ export default handler(async (req, res) => {
     notes: '',
   }
 
-  if (!application.name) return json(res, 422, { ok: false, error: 'Please tell us your name.' })
-  if (!isEmail(application.email)) {
-    return json(res, 422, { ok: false, error: 'That email address does not look right.' })
-  }
-  if (!application.program) {
-    return json(res, 422, { ok: false, error: 'Please choose what you are applying for.' })
-  }
+  // Validated here, not only in the browser: the form is not the only thing
+  // that can POST to this endpoint. Each message names the one field to fix,
+  // and `field` lets the form focus it.
+  const problem = validate(application)
+  if (problem) return json(res, 422, { ok: false, ...problem })
 
   const stored = await record('applications', application)
 
@@ -90,3 +88,34 @@ Kigali, Rwanda`,
 
   return json(res, 201, { ok: true, id: application.id, stored, notified: staff.sent })
 })
+
+/**
+ * The required set: who you are, how we reach you, where you are studying,
+ * and what you are applying for. Everything else on the form is optional and
+ * stays that way — it helps us place someone, it should not stop them
+ * finishing the form on a phone.
+ */
+function validate(application) {
+  if (!application.name) {
+    return { error: 'Please tell us your name.', field: 'name' }
+  }
+  if (!isEmail(application.email)) {
+    return { error: 'That email address does not look right.', field: 'email' }
+  }
+  if (!application.phone) {
+    return { error: 'Please add a phone or WhatsApp number so we can reach you.', field: 'phone' }
+  }
+  if (!isPhone(application.phone)) {
+    return { error: 'That phone number does not look right. Include the country code.', field: 'phone' }
+  }
+  if (!application.level) {
+    return { error: 'Please choose your education level.', field: 'level' }
+  }
+  if (!application.institution) {
+    return { error: 'Please tell us your school or university.', field: 'institution' }
+  }
+  if (!application.program) {
+    return { error: 'Please choose what you are applying for.', field: 'program' }
+  }
+  return null
+}

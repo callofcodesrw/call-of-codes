@@ -600,21 +600,21 @@
 }
 .dot--reviewing,
 .dot--open {
-  background: #e0a852;
+  background: var(--warn);
 }
 .dot--shortlisted {
   background: var(--secondary);
 }
 .dot--accepted,
 .dot--answered {
-  background: #2f9e4f;
+  background: var(--success);
 }
 .dot--waitlisted {
   background: var(--ink-4);
 }
 .dot--declined,
 .dot--closed {
-  background: #c0563c;
+  background: var(--danger);
 }
 
 .inbox__detail {
@@ -662,31 +662,151 @@
   gap: 0.3rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #a8442c;
+  color: var(--danger-ink);
 }
 
-.statusbar {
+/* ── The decision control ─────────────────────────────────────────────────
+   Deciding is the job this screen exists for, so it is framed as its own
+   block rather than a loose row of chips: a heading, the current state in
+   words, and every other outcome one click away. */
+.decision {
+  margin: 1.1rem 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--light);
+}
+
+.decision__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 1rem 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.7rem;
 }
 
-.statusbar__btn {
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--hairline);
-  background: var(--white);
-  font-size: 0.78rem;
-  font-weight: 600;
+.decision__head h3 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-3);
-  text-transform: capitalize;
 }
 
-.statusbar__btn.is-on {
+.decision__head p {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+
+.decision__now {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.decision__now--accepted,
+.decision__now--answered {
+  color: var(--success);
+}
+.decision__now--declined,
+.decision__now--closed {
+  color: var(--danger-ink);
+}
+.decision__now--reviewing,
+.decision__now--open {
+  color: #96702c;
+}
+
+.decision__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.decision__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--white);
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.decision__btn:hover:not(:disabled) {
+  border-color: var(--ink-3);
+  background: var(--white);
+  transform: translateY(-1px);
+}
+
+.decision__btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The chosen one. `aria-pressed` carries this for a screen reader; the fill
+   and the tick carry it for everyone else. Disabled because re-clicking the
+   status you are already on is a no-op, not a decision. */
+.decision__btn.is-on {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--white);
+  cursor: default;
+  transform: none;
+}
+
+.decision__btn--accepted.is-on,
+.decision__btn--answered.is-on {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.decision__btn--declined.is-on,
+.decision__btn--closed.is-on {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.decision__btn--waitlisted.is-on {
+  background: var(--ink-3);
+  border-color: var(--ink-3);
+}
+
+.decision__btn--reviewing.is-on,
+.decision__btn--open.is-on {
+  background: #96702c;
+  border-color: #96702c;
+}
+
+.decision__btn:disabled:not(.is-on) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.decision__note {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--danger-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision__btn {
+    transition: none;
+  }
+  .decision__btn:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .notes {
@@ -852,7 +972,7 @@
 }
 
 .af__rowbtns button:last-child:hover {
-  color: #a8442c;
+  color: var(--danger-ink);
 }
 
 .af__add {
@@ -979,7 +1099,7 @@
 }
 
 .rep__del:hover {
-  color: #a8442c;
+  color: var(--danger-ink);
 }
 
 .rep__body {

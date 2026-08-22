@@ -58,6 +58,16 @@
   color: var(--ink-4);
 }
 
+/* The star is a supporting cue: the control also carries `required`, and an
+   unanswered one is named in the error text, so this never carries the
+   meaning on its own. */
+.field__required {
+  margin-left: 0.15rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--danger);
+}
+
 .field__control {
   width: 100%;
   padding: 0.7rem 0.9rem;
@@ -80,7 +90,7 @@
 }
 
 .field__control--error {
-  border-color: #c0563c;
+  border-color: var(--danger);
 }
 
 textarea.field__control {
@@ -121,7 +131,7 @@ textarea.field__control {
 .field__error {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #a8442c;
+  color: var(--danger-ink);
 }
 
 /* Off-screen rather than display:none — a bot reading the DOM still finds it,

@@ -23,6 +23,13 @@
   --hairline: rgba(13, 15, 20, 0.09);
   --hairline-strong: rgba(13, 15, 20, 0.16);
 
+  /* Status colours. Shared by form errors and the admin decision controls so
+     "declined" and "this field is wrong" are the same red everywhere. */
+  --danger: #c0563c;
+  --danger-ink: #a8442c;
+  --warn: #e0a852;
+  --success: #2f9e4f;
+
   /* Glass, as used across the ecosystem. */
   --glass: rgba(255, 255, 255, 0.6);
   --glass-strong: rgba(255, 255, 255, 0.82);

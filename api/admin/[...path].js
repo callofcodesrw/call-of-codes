@@ -54,12 +54,14 @@ export default handler(async (req, res) => {
   const session = requireAdmin(req)
 
   switch (route) {
-    case 'session':
+    case 'session': {
+      if (!allow(req, res, ['GET'])) return
       return json(res, 200, {
         ok: true,
         email: session.email,
         storage: { configured: store.configured, writable: store.writable, driver: store.driver },
       })
+    }
     case 'stats':
       return stats(req, res)
     case 'applications':

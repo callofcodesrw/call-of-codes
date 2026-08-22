@@ -45,7 +45,15 @@ export default function Field({
     <div className="field">
       <label className="field__label" htmlFor={id}>
         {label}
-        {!required && optionalNote && <span className="field__optional">optional</span>}
+        {required ? (
+          // Marked on the control itself as well as announced: "required" in
+          // the accessible name, a visible star for everyone else.
+          <span className="field__required" aria-hidden="true">
+            *
+          </span>
+        ) : (
+          optionalNote && <span className="field__optional">optional</span>
+        )}
       </label>
 
       {options ? (

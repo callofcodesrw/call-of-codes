@@ -150,17 +150,19 @@ test('GET /api/content serves the full document', async () => {
   assert.equal(res.payload.content.settings.brand, 'Call of Codes')
 })
 
+/** A complete, valid application. Tests vary one field off this. */
+const GOOD_APPLICATION = {
+  name: 'Aline Uwase',
+  email: 'aline@example.com',
+  phone: '+250 788 123 456',
+  level: 'Secondary — Year 5',
+  institution: 'Groupe Scolaire Kigali',
+  program: 'Frontend Foundations',
+  motivation: 'I want to build a school timetable app.',
+}
+
 test('POST /api/apply stores a valid application', async () => {
-  const res = await call(apply, {
-    method: 'POST',
-    url: '/api/apply',
-    body: {
-      name: 'Aline Uwase',
-      email: 'aline@example.com',
-      program: 'Frontend Foundations',
-      motivation: 'I want to build a school timetable app.',
-    },
-  })
+  const res = await call(apply, { method: 'POST', url: '/api/apply', body: GOOD_APPLICATION })
 
   assert.equal(res.statusCode, 201)
   assert.equal(res.payload.ok, true)
@@ -168,20 +170,61 @@ test('POST /api/apply stores a valid application', async () => {
   assert.match(res.payload.id, /^app_/)
 })
 
+test('every required field is enforced on the server', async () => {
+  // The browser validates first, but the browser is not the only thing that
+  // can POST here: each of these must be refused by the API itself.
+  const required = ['name', 'email', 'phone', 'level', 'institution', 'program']
+
+  for (const field of required) {
+    const body = { ...GOOD_APPLICATION, [field]: '' }
+    const res = await call(apply, { method: 'POST', url: '/api/apply', body })
+    assert.equal(res.statusCode, 422, `missing ${field} should be refused`)
+    assert.equal(res.payload.ok, false)
+    assert.equal(res.payload.field, field, `the error should name "${field}"`)
+    assert.ok(res.payload.error.length > 10, 'and say something a person can act on')
+  }
+})
+
+test('a phone number has to be dialable', async () => {
+  const bad = ['abc', '12', '+250', '78812345678901234567', 'call me']
+  for (const phone of bad) {
+    const res = await call(apply, {
+      method: 'POST',
+      url: '/api/apply',
+      body: { ...GOOD_APPLICATION, phone },
+    })
+    assert.equal(res.statusCode, 422, `"${phone}" should be refused`)
+    assert.equal(res.payload.field, 'phone')
+  }
+
+  // The same number, written the several ways people actually write it.
+  const good = ['+250788123456', '0788123456', '+250 788 123 456', '(250) 788-123-456']
+  for (const phone of good) {
+    const res = await call(apply, {
+      method: 'POST',
+      url: '/api/apply',
+      body: { ...GOOD_APPLICATION, phone },
+    })
+    assert.equal(res.statusCode, 201, `"${phone}" should be accepted`)
+  }
+})
+
 test('POST /api/apply rejects a bad email and a missing program', async () => {
   const bad = await call(apply, {
     method: 'POST',
     url: '/api/apply',
-    body: { name: 'X', email: 'not-an-email', program: 'Frontend Foundations', motivation: 'hi' },
+    body: { ...GOOD_APPLICATION, email: 'not-an-email' },
   })
   assert.equal(bad.statusCode, 422)
+  assert.equal(bad.payload.field, 'email')
 
   const noProgram = await call(apply, {
     method: 'POST',
     url: '/api/apply',
-    body: { name: 'X', email: 'x@example.com', motivation: 'hi' },
+    body: { ...GOOD_APPLICATION, program: '' },
   })
   assert.equal(noProgram.statusCode, 422)
+  assert.equal(noProgram.payload.field, 'program')
 })
 
 test('the honeypot swallows a bot without storing anything', async () => {
