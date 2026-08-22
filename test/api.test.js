@@ -21,15 +21,15 @@ delete process.env.VERCEL
 delete process.env.KV_REST_API_URL
 delete process.env.SMTP_HOST
 
-const { hashPassword, verifyPassword, readSession, signSession } = await import('./_lib/auth.js')
+const { hashPassword, verifyPassword, readSession, signSession } = await import('../api/_lib/auth.js')
 
 process.env.ADMIN_EMAIL = 'boss@callofcodesrw.com'
 process.env.ADMIN_PASSWORD_HASH = hashPassword('a-good-long-password')
 
-const apply = (await import('./apply.js')).default
-const contact = (await import('./contact.js')).default
-const content = (await import('./content.js')).default
-const admin = (await import('./admin/[...path].js')).default
+const apply = (await import('../api/apply.js')).default
+const contact = (await import('../api/contact.js')).default
+const content = (await import('../api/content.js')).default
+const admin = (await import('../api/admin/[...path].js')).default
 
 /* ── Fakes ───────────────────────────────────────────────────────────────── */
 
@@ -72,7 +72,7 @@ test.after(async () => {
 })
 
 test('the store writes to data.json and is read-only on Vercel', async () => {
-  const { store } = await import('./_lib/store.js')
+  const { store } = await import('../api/_lib/store.js')
   assert.equal(store.driver, 'json')
   assert.equal(store.writable, true, 'writable off Vercel')
 

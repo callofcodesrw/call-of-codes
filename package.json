@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
-    "lint": "oxlint src api content scripts",
+    "lint": "oxlint src api content scripts test",
     "preview": "vite preview",
-    "test": "npm run lint && node --test api/*.test.js",
+    "test": "npm run lint && node --test test/*.test.js",
     "e2e": "node scripts/e2e.mjs",
     "og": "node scripts/make-og.mjs"
   },

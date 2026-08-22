@@ -158,11 +158,46 @@ async function main() {
     await writeFile(file, pageFor(shell, route), 'utf8')
   }
 
+  // The admin is a client-only area: no marketing metadata, and never
+  // indexed. Writing its shells to disk means Vercel's cleanUrls serves them
+  // directly — more reliable than a catch-all rewrite, which is evaluated
+  // after exact files but before dynamic functions and so cannot be trusted
+  // to cover both /admin and /api/admin/*.
+  const adminShell = pageFor(shell, {
+    path: '/admin',
+    title: 'Admin',
+    description: 'Call of Codes administration.',
+  }).replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />')
+
+  const ADMIN_ROUTES = [
+    'admin',
+    'admin/dashboard',
+    'admin/applications',
+    'admin/messages',
+    'admin/content',
+  ]
+
+  for (const route of ADMIN_ROUTES) {
+    const file = join(DIST, `${route}.html`)
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, adminShell, 'utf8')
+  }
+
+  // Vercel serves 404.html for anything it cannot match. Making it the app
+  // shell means an unknown URL still renders the site's own "not found"
+  // page, with the nav and footer, instead of a bare platform error.
+  const notFound = pageFor(shell, {
+    path: '/404',
+    title: 'Page not found',
+    description: 'That page does not exist. Everything else is still here.',
+  })
+  await writeFile(join(DIST, '404.html'), notFound, 'utf8')
+
   await writeFile(join(DIST, 'index.html'), pageFor(shell, list[0]), 'utf8')
   await writeFile(join(DIST, 'sitemap.xml'), sitemap(list), 'utf8')
   await writeFile(join(DIST, 'robots.txt'), robots, 'utf8')
 
-  console.log(`prerendered ${list.length} routes + sitemap.xml + robots.txt`)
+  console.log(`prerendered ${list.length} routes + admin shells + 404 + sitemap.xml + robots.txt`)
 }
 
 main().catch((err) => {

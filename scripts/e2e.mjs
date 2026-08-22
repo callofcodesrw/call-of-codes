@@ -16,7 +16,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const BASE = process.argv[2] || 'http://localhost:5180'
+const BASE = process.argv.slice(2).find((arg) => arg.startsWith('http')) || 'http://localhost:5180'
 const PORT = 9331
 
 const CHROME = [
@@ -156,7 +156,42 @@ async function shot(cdp, route, width, out) {
   console.log(`saved ${out}`)
 }
 
+/**
+ * Serve `dist` ourselves unless something is already answering on BASE, so
+ * `npm run e2e` is one command rather than two terminals and a remembered
+ * port number.
+ */
+async function serve() {
+  try {
+    await fetch(BASE, { signal: AbortSignal.timeout(1500) })
+    return null // already running
+  } catch {
+    /* not up — start one */
+  }
+
+  const port = new URL(BASE).port || '80'
+  const child = spawn(
+    process.execPath,
+    [join('node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', port, '--strictPort'],
+    { stdio: 'ignore' },
+  )
+
+  const deadline = Date.now() + 20_000
+  while (Date.now() < deadline) {
+    try {
+      await fetch(BASE, { signal: AbortSignal.timeout(1000) })
+      return child
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
+  }
+
+  child.kill()
+  throw new Error(`no server on ${BASE} and vite preview did not start`)
+}
+
 async function main() {
+  const server = await serve()
   const binary = CHROME.find((path) => {
     try {
       return existsSync(path)
@@ -192,6 +227,7 @@ async function main() {
     await shot(cdp, route, width, out)
     cdp.close()
     chrome.kill()
+    server?.kill()
     await rm(profile, { recursive: true, force: true }).catch(() => {})
     return
   }
@@ -238,6 +274,7 @@ async function main() {
 
   cdp.close()
   chrome.kill()
+  server?.kill()
   await rm(profile, { recursive: true, force: true }).catch(() => {})
 
   console.log(`\n${checks} page checks across ${VIEWPORTS.length} viewports\n`)

@@ -102,13 +102,14 @@ export default function Footer() {
 
         {/* The parent company, stated once, where a company statement belongs. */}
         {settings.parent && (
-          <p className="sitefoot__parent">
-            {settings.parent.line.split(settings.parent.name)[0]}
-            <a href={settings.parent.href} target="_blank" rel="noopener noreferrer">
-              {settings.parent.name}
-            </a>
-            {settings.parent.line.split(settings.parent.name)[1]}
-          </p>
+          <a
+            className="sitefoot__parent"
+            href={settings.parent.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {settings.parent.line}
+          </a>
         )}
 
         <div className="sitefoot__social">

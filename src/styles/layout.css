@@ -517,18 +517,16 @@ main {
 }
 
 .sitefoot__parent {
-  font-size: 0.82rem;
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--ink-3);
-}
-
-.sitefoot__parent a {
-  font-weight: 600;
-  color: var(--ink-2);
   text-decoration: none;
-  border-bottom: 1px solid var(--hairline-strong);
 }
 
-.sitefoot__parent a:hover {
+.sitefoot__parent:hover {
   color: var(--accent);
 }
 
