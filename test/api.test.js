@@ -19,6 +19,7 @@ process.env.DATA_FILE = `${DATA_DIR}data.json`
 process.env.SESSION_SECRET = 'test-secret-that-is-long-enough'
 delete process.env.VERCEL
 delete process.env.KV_REST_API_URL
+delete process.env.BLOB_READ_WRITE_TOKEN
 delete process.env.SMTP_HOST
 
 const { hashPassword, verifyPassword, readSession, signSession } = await import('../api/_lib/auth.js')
@@ -79,6 +80,40 @@ test('the store writes to data.json and is read-only on Vercel', async () => {
   process.env.VERCEL = '1'
   assert.equal(store.writable, false, 'a Vercel filesystem cannot be written')
   delete process.env.VERCEL
+})
+
+test('a Blob token selects the blob driver, which is writable on Vercel', async () => {
+  // The driver is read from the environment on use, so this needs no module
+  // reload — and no network, since nothing is read or written here.
+  const { store } = await import('../api/_lib/store.js')
+
+  process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_TESTSTORE_test'
+  process.env.VERCEL = '1'
+  try {
+    assert.equal(store.driver, 'blob')
+    assert.equal(store.writable, true, 'Blob is a real read-write store in production')
+  } finally {
+    delete process.env.BLOB_READ_WRITE_TOKEN
+    delete process.env.VERCEL
+  }
+
+  assert.equal(store.driver, 'json', 'and it falls back once the token is gone')
+})
+
+test('patch and remove leave a list alone when the id is unknown', async () => {
+  const { store, KEYS } = await import('../api/_lib/store.js')
+  store._reset()
+
+  await store.write(KEYS.messages, [{ id: 'm_1', status: 'new' }])
+  assert.equal(await store.patch(KEYS.messages, 'nope', { status: 'read' }), null)
+  assert.equal(await store.remove(KEYS.messages, 'nope'), false)
+
+  const patched = await store.patch(KEYS.messages, 'm_1', { status: 'read' })
+  assert.equal(patched.status, 'read')
+  assert.ok(patched.updatedAt, 'a patch stamps updatedAt')
+
+  assert.equal(await store.remove(KEYS.messages, 'm_1'), true)
+  assert.deepEqual(await store.read(KEYS.messages, []), [])
 })
 
 /* ── Passwords and sessions ──────────────────────────────────────────────── */

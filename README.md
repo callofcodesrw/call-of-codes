@@ -43,20 +43,41 @@ does in production.
 
 ## The database
 
-`data/data.json` — one committed file holding site content, applications and
-messages. No account, no service, diffable in a pull request, restorable from
-git.
+One interface, three drivers, chosen from the environment:
 
-One thing to know: **a Vercel deployment's filesystem is read-only**, so the
-file is publish-only in production. Content is edited locally (`npm run dev`
-→ `/admin`), committed, and published by the deploy. Applications and contact
-messages are emailed to the team the moment they arrive, which is the durable
-record on the free tier, and `/admin` says plainly when it is read-only rather
-than pretending a save worked.
+| driver | when | used for |
+| --- | --- | --- |
+| `blob` | `BLOB_READ_WRITE_TOKEN` is set | **production** |
+| `redis` | `KV_REST_API_URL` + `KV_REST_API_TOKEN` are set | optional alternative |
+| `json` | neither | local development, and the production seed |
 
-To make production fully writable, set `KV_REST_API_URL` and
-`KV_REST_API_TOKEN` (Upstash or Vercel KV, both free tier). The store switches
-driver with no code change.
+`data/data.json` is a committed file holding site content, applications and
+messages. It needs no account, is diffable in a pull request, and is
+restorable from git. It is the whole database locally.
+
+It cannot be the database in production, because **a Vercel deployment's
+filesystem is read-only at runtime** — which is what made `/admin` read-only.
+Vercel Blob fixes that: a real read-write store on the free tier. Connect one
+in the dashboard (Storage → Blob → Connect to project) and Vercel injects
+`BLOB_READ_WRITE_TOKEN`; nothing in the code changes.
+
+Two details that matter:
+
+- **The Blob store must be created with private access.** Every blob is
+  written with `access: 'private'`, because applications and messages carry
+  names, emails and phone numbers, and a public blob URL is unguessable but
+  still public. A public store *refuses* private writes rather than silently
+  downgrading them, so a misconfigured store fails loudly instead of
+  publishing personal data.
+- **List writes are conditional on an ETag.** Two applications submitted in
+  the same second would otherwise be a read-modify-write race in which one
+  silently overwrites the other; on a conflict the write re-reads and
+  reapplies. Verified with six simultaneous appends: six stored.
+
+Until the first save, the blob driver reads through to `data/data.json`, so a
+freshly connected store serves the content that is in the repo instead of an
+empty site. Applications and messages are also emailed on arrival, so mail
+remains a second durable record.
 
 ## Content and the CMS
 
@@ -79,7 +100,8 @@ Vite inlines into the browser bundle.
 | --- | --- |
 | `SESSION_SECRET` | signing the admin session cookie |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | admin sign-in (or `ADMIN_ACCOUNTS` for several) |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | *optional* — makes production writable instead of publish-only |
+| `BLOB_READ_WRITE_TOKEN` | set by Vercel when a **private** Blob store is connected — the production database |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | *optional* — Redis instead of Blob |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | sending email |
 | `MAIL_TO`, `MAIL_FROM_NAME` | where staff mail lands, and the sender name shown to recipients |
 

@@ -16,6 +16,7 @@
     "og": "node scripts/make-og.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.8.0",
     "gsap": "^3.13.0",
     "lucide-react": "^0.475.0",
     "nodemailer": "^7.0.3",

@@ -36,8 +36,8 @@ const MESSAGE_STATUSES = ['new', 'open', 'answered', 'closed']
 // Said once, so every write path refuses with the same explanation.
 const READ_ONLY =
   'This deployment has a read-only filesystem, so data/data.json cannot be written here. ' +
-  'Edit content locally and commit it, or set KV_REST_API_URL and KV_REST_API_TOKEN to make ' +
-  'production writable.'
+  'Connect a Vercel Blob store to the project (Storage → Blob → Connect) and redeploy: ' +
+  'Vercel sets BLOB_READ_WRITE_TOKEN for you and this becomes writable.'
 
 export default handler(async (req, res) => {
   const segments = routeOf(req)
