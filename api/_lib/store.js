@@ -1,89 +1,122 @@
 /**
- * A tiny JSON document store with two drivers, chosen from the environment.
+ * The database: a single `data/data.json` file, plus an optional Redis
+ * upgrade path.
  *
- *   redis  — Upstash / Vercel KV over their REST API. Private, free-tier
- *            friendly, and needs no npm dependency: it is two fetch calls.
- *            Set KV_REST_API_URL and KV_REST_API_TOKEN.
- *   file   — a `.data` directory, used by `npm run dev` and by the tests.
+ * ── Why a JSON file ──────────────────────────────────────────────────────
+ * At this size the whole dataset is a few hundred kilobytes and is read far
+ * more often than it is written. A file in the repo costs nothing, needs no
+ * account, is diffable in a pull request, and can be restored from git.
  *
- * If neither is configured the store reports `configured: false` and every
- * read returns the fallback. Nothing crashes and nothing lies: submissions
- * still send by email, and /admin says plainly that storage is not set up.
+ * ── The one thing to know about Vercel ───────────────────────────────────
+ * A deployment's filesystem is READ-ONLY at runtime. `data.json` is therefore
+ * a perfect *content* database in production — the site reads it on every
+ * request — but a write cannot persist there. So:
  *
- * Documents are small and whole-file — an application list, a message list,
- * the CMS content. That is the right shape at this size, and swapping in a
- * real database later means writing a third driver behind this same API.
+ *   • Content edits: made in /admin locally (or by editing the file), then
+ *     committed. The deploy publishes them. On Vercel the CMS is read-only
+ *     and says so rather than pretending a save worked.
+ *   • Applications and messages: emailed to the team on arrival, which is the
+ *     durable record on the free tier, and additionally written to the file
+ *     wherever the filesystem is writable (local, Render, a VPS, Netlify
+ *     functions with a volume).
+ *   • Set KV_REST_API_URL + KV_REST_API_TOKEN (Upstash/Vercel KV, free tier)
+ *     and everything becomes writable in production with no code change.
+ *
+ * Nothing here ever silently drops a submission: `writable` is reported to
+ * the admin UI, and the API returns an error only when BOTH the store and
+ * email fail.
  */
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
-const DATA_DIR = process.env.DATA_DIR || resolve(process.cwd(), '.data')
+
+/** The committed database. DATA_FILE overrides it for tests. */
+const DATA_FILE = process.env.DATA_FILE || resolve(process.cwd(), 'data', 'data.json')
 
 const PREFIX = 'coc:v2:'
+const EMPTY = { content: null, applications: [], messages: [] }
+
+/** In-process cache so one request does not read the file repeatedly. */
+let cache = null
+let cacheStamp = 0
+const CACHE_MS = 5_000
 
 export const store = {
+  /** 'redis' when a KV is configured, otherwise the JSON file. */
   get driver() {
-    if (KV_URL && KV_TOKEN) return 'redis'
-    if (process.env.VERCEL) return 'none' // the filesystem there is ephemeral
-    return 'file'
+    return KV_URL && KV_TOKEN ? 'redis' : 'json'
   },
 
+  /** Can a write actually be persisted here? */
+  get writable() {
+    if (this.driver === 'redis') return true
+    // Vercel's runtime filesystem is read-only outside /tmp.
+    return !process.env.VERCEL
+  },
+
+  /** Kept for the admin banner: the store always *reads*, so it is always
+   *  "configured"; what varies is whether it can be written to. */
   get configured() {
-    return this.driver !== 'none'
+    return true
   },
 
   async read(key, fallback = null) {
     try {
       if (this.driver === 'redis') return (await kv('GET', key)) ?? fallback
-      if (this.driver === 'file') {
-        const raw = await readFile(filePath(key), 'utf8')
-        return JSON.parse(raw)
-      }
+      const data = await load()
+      return data[key] ?? fallback
     } catch (err) {
-      if (err?.code !== 'ENOENT') console.error('[store] read', key, err?.message)
+      console.error('[store] read', key, err?.message)
+      return fallback
     }
-    return fallback
   },
 
   async write(key, value) {
     if (this.driver === 'redis') return kv('SET', key, value)
-    if (this.driver === 'file') {
-      const path = filePath(key)
-      await mkdir(dirname(path), { recursive: true })
-      await writeFile(path, JSON.stringify(value, null, 2), 'utf8')
+    if (!this.writable) return false
+    try {
+      const data = await load()
+      data[key] = value
+      await save(data)
       return true
+    } catch (err) {
+      console.error('[store] write', key, err?.message)
+      return false
     }
-    return false
   },
 
-  /** Append to a list document, newest first, with a hard cap so one bad day
-   *  of bot traffic cannot make the document unreadable. */
+  /** Append to a list, newest first, with a cap so one bad day of bot traffic
+   *  cannot make the file unreadable. */
   async append(key, item, { cap = 5000 } = {}) {
     const list = (await this.read(key, [])) || []
     list.unshift(item)
-    await this.write(key, list.slice(0, cap))
-    return item
+    const ok = await this.write(key, list.slice(0, cap))
+    return ok ? item : false
   },
 
-  /** Patch one item in a list document by id. Returns the updated item. */
+  /** Patch one item in a list by id. Returns the updated item. */
   async patch(key, id, changes) {
     const list = (await this.read(key, [])) || []
     const index = list.findIndex((item) => item.id === id)
     if (index === -1) return null
     list[index] = { ...list[index], ...changes, updatedAt: new Date().toISOString() }
-    await this.write(key, list)
-    return list[index]
+    return (await this.write(key, list)) ? list[index] : null
   },
 
   async remove(key, id) {
     const list = (await this.read(key, [])) || []
     const next = list.filter((item) => item.id !== id)
     if (next.length === list.length) return false
-    await this.write(key, next)
-    return true
+    return this.write(key, next)
+  },
+
+  /** For tests. */
+  _reset() {
+    cache = null
+    cacheStamp = 0
   },
 }
 
@@ -94,8 +127,25 @@ export const KEYS = {
   messages: 'messages',
 }
 
-function filePath(key) {
-  return join(DATA_DIR, `${key.replace(/[^a-z0-9_-]/gi, '_')}.json`)
+async function load() {
+  if (cache && Date.now() - cacheStamp < CACHE_MS) return cache
+  try {
+    cache = { ...EMPTY, ...JSON.parse(await readFile(DATA_FILE, 'utf8')) }
+  } catch (err) {
+    if (err?.code !== 'ENOENT') console.error('[store] parse', err?.message)
+    cache = { ...EMPTY }
+  }
+  cacheStamp = Date.now()
+  return cache
+}
+
+async function save(data) {
+  await mkdir(dirname(DATA_FILE), { recursive: true })
+  // Two spaces and a trailing newline: the file lives in git, so its diffs
+  // should be readable by a person reviewing a content change.
+  await writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8')
+  cache = data
+  cacheStamp = Date.now()
 }
 
 /** Upstash-compatible REST call. Values are stored as JSON strings. */
@@ -112,17 +162,14 @@ async function kv(command, key, value) {
       ? { method: 'GET', headers: { Authorization: `Bearer ${KV_TOKEN}` }, cache: 'no-store' }
       : {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${KV_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
+          headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(value),
           cache: 'no-store',
         }
 
   const res = await fetch(path, init)
-
   if (!res.ok) throw new Error(`KV ${command} failed: ${res.status}`)
+
   const payload = await res.json()
   if (command !== 'GET') return true
   if (payload.result === null || payload.result === undefined) return null
@@ -139,3 +186,5 @@ export function newId(prefix) {
   const rand = Math.random().toString(36).slice(2, 8)
   return `${prefix}_${time}${rand}`
 }
+
+export { DATA_FILE }

@@ -33,6 +33,12 @@ import { allow, clean, handler, HttpError, json, rateLimit, readJson } from '../
 const APPLICATION_STATUSES = ['new', 'reviewing', 'shortlisted', 'accepted', 'waitlisted', 'declined']
 const MESSAGE_STATUSES = ['new', 'open', 'answered', 'closed']
 
+// Said once, so every write path refuses with the same explanation.
+const READ_ONLY =
+  'This deployment has a read-only filesystem, so data/data.json cannot be written here. ' +
+  'Edit content locally and commit it, or set KV_REST_API_URL and KV_REST_API_TOKEN to make ' +
+  'production writable.'
+
 export default handler(async (req, res) => {
   const segments = routeOf(req)
   const route = segments.join('/')
@@ -48,7 +54,7 @@ export default handler(async (req, res) => {
       return json(res, 200, {
         ok: true,
         email: session.email,
-        storage: { configured: store.configured, driver: store.driver },
+        storage: { configured: store.configured, writable: store.writable, driver: store.driver },
       })
     case 'stats':
       return stats(req, res)
@@ -94,7 +100,7 @@ async function login(req, res) {
   return json(res, 200, {
     ok: true,
     email: account.email,
-    storage: { configured: store.configured, driver: store.driver },
+    storage: { configured: store.configured, writable: store.writable, driver: store.driver },
   })
 }
 
@@ -122,7 +128,7 @@ async function stats(req, res) {
 
   return json(res, 200, {
     ok: true,
-    storage: { configured: store.configured, driver: store.driver },
+    storage: { configured: store.configured, writable: store.writable, driver: store.driver },
     applications: {
       total: apps.length,
       thisWeek: since(apps),
@@ -192,11 +198,11 @@ async function collection(req, res, key, statuses) {
       ok: true,
       rows: filtered,
       total: rows.length,
-      storage: { configured: store.configured, driver: store.driver },
+      storage: { configured: store.configured, writable: store.writable, driver: store.driver },
     })
   }
 
-  if (!store.configured) throw new HttpError(503, 'Storage is not configured on this deployment.')
+  if (!store.writable) throw new HttpError(503, READ_ONLY)
   const body = await readJson(req)
   const id = clean(body.id, 60)
   if (!id) throw new HttpError(422, 'Which record?')
@@ -232,11 +238,11 @@ async function content(req, res) {
       ok: true,
       content: mergeContent(stored),
       source: stored ? 'cms' : 'defaults',
-      storage: { configured: store.configured, driver: store.driver },
+      storage: { configured: store.configured, writable: store.writable, driver: store.driver },
     })
   }
 
-  if (!store.configured) throw new HttpError(503, 'Storage is not configured, so edits cannot be saved.')
+  if (!store.writable) throw new HttpError(503, READ_ONLY)
 
   const body = await readJson(req)
   if (!body.content || typeof body.content !== 'object' || Array.isArray(body.content)) {
@@ -253,7 +259,7 @@ async function content(req, res) {
 
 async function resetContent(req, res) {
   if (!allow(req, res, ['POST'])) return
-  if (!store.configured) throw new HttpError(503, 'Storage is not configured.')
+  if (!store.writable) throw new HttpError(503, READ_ONLY)
   await store.write(KEYS.content, null)
   return json(res, 200, { ok: true, content: defaults, source: 'defaults' })
 }

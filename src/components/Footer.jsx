@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Mark } from './Logo'
+import { Wordmark } from './Logo'
 import Icon from '../lib/icons'
 import { useContent } from '../lib/content'
 
@@ -10,7 +10,7 @@ const COLUMNS = [
       { to: '/programs', label: 'Programs' },
       { to: '/roadmap', label: 'Roadmap' },
       { to: '/internship', label: 'Internship & Training' },
-      { to: '/training', label: 'AI & automation training' },
+      { to: '/training', label: 'AI & automation' },
       { to: '/education', label: 'Education platform' },
     ],
   },
@@ -41,10 +41,9 @@ export default function Footer() {
     <footer className="sitefoot">
       <div className="sitefoot__inner">
         <div className="sitefoot__brand">
-          <Mark size={44} />
-          <p className="sitefoot__word">
-            Call<span>of</span>Codes
-          </p>
+          {/* The wordmark, not typed-out text — one representation of the name
+              everywhere it appears. */}
+          <Wordmark width={186} />
           <p className="sitefoot__tag">{settings.tagline}</p>
           <p className="sitefoot__blurb">{settings.blurb}</p>
         </div>
@@ -68,17 +67,12 @@ export default function Footer() {
             <ul>
               <li>
                 <a href={settings.links.edtech} target="_blank" rel="noopener noreferrer">
-                  EdTech <Icon name="ArrowUpRight" size={13} />
+                  EdTech <Icon name="ArrowUpRight" size={12} />
                 </a>
               </li>
               <li>
                 <a href={settings.links.arena} target="_blank" rel="noopener noreferrer">
-                  The Arena <Icon name="ArrowUpRight" size={13} />
-                </a>
-              </li>
-              <li>
-                <a href={settings.links.a1a} target="_blank" rel="noopener noreferrer">
-                  A1A <Icon name="ArrowUpRight" size={13} />
+                  The Arena <Icon name="ArrowUpRight" size={12} />
                 </a>
               </li>
             </ul>
@@ -88,15 +82,15 @@ export default function Footer() {
 
       <div className="sitefoot__contact">
         <a href={`mailto:${settings.email}`}>
-          <Icon name="Mail" size={16} />
+          <Icon name="Mail" size={15} />
           {settings.email}
         </a>
         <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noopener noreferrer">
-          <Icon name="MessageCircle" size={16} />
+          <Icon name="MessageCircle" size={15} />
           {settings.phone}
         </a>
         <span>
-          <Icon name="MapPin" size={16} />
+          <Icon name="MapPin" size={15} />
           {settings.address}
         </span>
       </div>
@@ -105,10 +99,22 @@ export default function Footer() {
         <p>
           © {year} {settings.brand}. Built in {settings.location}.
         </p>
+
+        {/* The parent company, stated once, where a company statement belongs. */}
+        {settings.parent && (
+          <p className="sitefoot__parent">
+            {settings.parent.line.split(settings.parent.name)[0]}
+            <a href={settings.parent.href} target="_blank" rel="noopener noreferrer">
+              {settings.parent.name}
+            </a>
+            {settings.parent.line.split(settings.parent.name)[1]}
+          </p>
+        )}
+
         <div className="sitefoot__social">
           {settings.social.map((entry) => (
             <a key={entry.id} href={entry.url} target="_blank" rel="noopener noreferrer">
-              <Icon name={socialIcon(entry.id)} size={16} />
+              <Icon name={entry.id === 'instagram' ? 'Instagram' : 'MessageCircle'} size={15} />
               {entry.handle}
             </a>
           ))}
@@ -116,10 +122,4 @@ export default function Footer() {
       </div>
     </footer>
   )
-}
-
-function socialIcon(id) {
-  if (id === 'instagram') return 'Instagram'
-  if (id === 'whatsapp') return 'MessageCircle'
-  return 'ExternalLink'
 }

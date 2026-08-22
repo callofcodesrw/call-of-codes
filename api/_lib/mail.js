@@ -12,7 +12,7 @@
 
 import { escapeHtml } from './http.js'
 
-const FROM_NAME = process.env.MAIL_FROM_NAME || 'Call of Codes Team'
+const FROM_NAME = process.env.MAIL_FROM_NAME || 'Call of Codes'
 
 function config() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env

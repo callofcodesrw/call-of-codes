@@ -37,8 +37,26 @@ npm test           # lint + API tests
 npm run lint
 ```
 
-`npm run dev` stores submissions in a local `.data/` directory (git-ignored),
-so the whole flow — apply, admin, edit content — works offline.
+`npm run dev` runs the real API against `data/data.json` and loads `.env`, so
+the whole flow — apply, admin, edit content, send email — works exactly as it
+does in production.
+
+## The database
+
+`data/data.json` — one committed file holding site content, applications and
+messages. No account, no service, diffable in a pull request, restorable from
+git.
+
+One thing to know: **a Vercel deployment's filesystem is read-only**, so the
+file is publish-only in production. Content is edited locally (`npm run dev`
+→ `/admin`), committed, and published by the deploy. Applications and contact
+messages are emailed to the team the moment they arrive, which is the durable
+record on the free tier, and `/admin` says plainly when it is read-only rather
+than pretending a save worked.
+
+To make production fully writable, set `KV_REST_API_URL` and
+`KV_REST_API_TOKEN` (Upstash or Vercel KV, both free tier). The store switches
+driver with no code change.
 
 ## Content and the CMS
 
@@ -61,9 +79,9 @@ Vite inlines into the browser bundle.
 | --- | --- |
 | `SESSION_SECRET` | signing the admin session cookie |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | admin sign-in (or `ADMIN_ACCOUNTS` for several) |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | storing applications, messages and CMS content |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | *optional* — makes production writable instead of publish-only |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | sending email |
-| `MAIL_TO`, `MAIL_FROM_NAME` | where staff mail lands, and the sender name |
+| `MAIL_TO`, `MAIL_FROM_NAME` | where staff mail lands, and the sender name shown to recipients |
 
 Generate a password hash — the plain password is never stored anywhere:
 
@@ -71,15 +89,15 @@ Generate a password hash — the plain password is never stored anywhere:
 npm run hash-password -- "a long password"
 ```
 
-The site degrades honestly. With no store configured, submissions are still
-emailed and `/admin` says plainly that storage is off. With no SMTP configured,
-submissions are still stored and appear in `/admin`. It takes both being absent
-to lose anything, and that returns an error the visitor can act on.
+The site degrades honestly. Read-only deployment: submissions are still emailed
+and `/admin` says so. No SMTP: submissions are still stored where the filesystem
+allows. It takes both failing to lose anything, and that returns an error the
+visitor can act on.
 
 ## Email identity
 
 The SMTP account is a transport credential, not a public identity. Everything
-leaves as **Call of Codes Team**; the sending address is never rendered on the
+leaves as **Call of Codes**; the sending address is never rendered on the
 site and never returned by the API. The address shown to visitors is
 `settings.email` in the CMS.
 

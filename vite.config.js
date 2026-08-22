@@ -15,6 +15,15 @@ function devApi() {
     name: 'coc-dev-api',
     apply: 'serve',
     configureServer(server) {
+      // The API reads process.env, and Vite only exposes VITE_-prefixed
+      // variables to the client. Load the real .env here so `npm run dev`
+      // exercises the same SMTP and storage configuration as production.
+      try {
+        process.loadEnvFile('.env')
+      } catch {
+        // No .env yet — the API degrades honestly and says so in /admin.
+      }
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith('/api/')) return next()
 

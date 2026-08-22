@@ -107,15 +107,18 @@ function Shell({ session, onSignedOut }) {
         </div>
       </header>
 
-      {!session.storage?.configured && (
+      {session.storage && !session.storage.writable && (
         <div className="admin__alert">
           <Icon name="AlertCircle" size={18} />
           <div>
-            <strong>Storage is not configured on this deployment.</strong>
+            <strong>This deployment is read-only.</strong>
             <p>
-              Applications and messages are being emailed but not saved, and content edits cannot
-              be stored. Set <code>KV_REST_API_URL</code> and <code>KV_REST_API_TOKEN</code> in the
-              project&rsquo;s environment variables to switch it on.
+              Everything below is live and accurate, but nothing can be saved from here:
+              a Vercel deployment&rsquo;s filesystem cannot be written to, so{' '}
+              <code>data/data.json</code> is publish-only. Edit content locally with{' '}
+              <code>npm run dev</code> and commit it, or set <code>KV_REST_API_URL</code> and{' '}
+              <code>KV_REST_API_TOKEN</code> to make production writable. Applications and messages
+              are emailed to the team either way, so nothing is lost.
             </p>
           </div>
         </div>

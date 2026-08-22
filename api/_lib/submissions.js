@@ -9,7 +9,7 @@ import { KEYS, store } from './store.js'
 import { fieldsToText, inbox, send } from './mail.js'
 
 export async function record(collection, item) {
-  if (!store.configured) return false
+  if (!store.writable) return false
   try {
     await store.append(KEYS[collection], item, { cap: collection === 'applications' ? 5000 : 3000 })
     return true

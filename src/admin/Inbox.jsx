@@ -124,10 +124,10 @@ export default function Inbox({ endpoint, statuses, kinds, title, lede, columns,
         </span>
       </div>
 
-      {!state.storage?.configured && (
+      {state.storage && !state.storage.writable && (
         <p className="page__note">
-          Storage is not configured, so nothing is being saved to review here. Submissions are
-          still emailed to the team.
+          Read-only deployment: statuses and notes cannot be saved from here, and new submissions
+          are delivered by email rather than listed. Run the admin locally to manage records.
         </p>
       )}
 

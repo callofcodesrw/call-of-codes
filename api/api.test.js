@@ -15,7 +15,7 @@ import { Readable } from 'node:stream'
 
 // Configure the environment before anything reads it at import time.
 const DATA_DIR = new URL('../.data-test/', import.meta.url).pathname.slice(1)
-process.env.DATA_DIR = DATA_DIR
+process.env.DATA_FILE = `${DATA_DIR}data.json`
 process.env.SESSION_SECRET = 'test-secret-that-is-long-enough'
 delete process.env.VERCEL
 delete process.env.KV_REST_API_URL
@@ -69,6 +69,16 @@ async function call(handler, options) {
 
 test.after(async () => {
   await rm(DATA_DIR, { recursive: true, force: true })
+})
+
+test('the store writes to data.json and is read-only on Vercel', async () => {
+  const { store } = await import('./_lib/store.js')
+  assert.equal(store.driver, 'json')
+  assert.equal(store.writable, true, 'writable off Vercel')
+
+  process.env.VERCEL = '1'
+  assert.equal(store.writable, false, 'a Vercel filesystem cannot be written')
+  delete process.env.VERCEL
 })
 
 /* ── Passwords and sessions ──────────────────────────────────────────────── */

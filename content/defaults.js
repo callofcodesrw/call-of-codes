@@ -26,9 +26,10 @@ export const defaults = {
     // Short sentence used as the default meta description and OG blurb.
     blurb:
       'Project-based technology training, consulting and software development in Kigali. We help learners and organisations turn ideas into working technology.',
-    // Public-facing contact. Branded on purpose — the SMTP account that
-    // actually sends the mail is server-side only and is never shown here.
-    email: 'hello@callofcodesrw.com',
+    // Public-facing contact — a real, monitored mailbox. The account that
+    // actually sends the site's mail is a server-side credential and is never
+    // shown here or returned by the API.
+    email: 'callofcodesarmy@gmail.com',
     phone: '+250 793 754 490',
     whatsapp: '250793754490',
     location: 'Kigali, Rwanda',
@@ -47,13 +48,15 @@ export const defaults = {
         handle: '+250 793 754 490',
         url: 'https://wa.me/250793754490',
       },
-      {
-        id: 'a1a',
-        label: 'A1A',
-        handle: 'aba1.art',
-        url: 'https://aba1.art',
-      },
     ],
+    // The parent company. Rendered once, in the footer, as a custodial
+    // relationship — not as a product in the ecosystem.
+    parent: {
+      name: 'A1A',
+      href: links.a1a,
+      line: 'A1A holds Call of Codes in custody as its parent company.',
+    },
+
     // Flip to false from /admin when a cohort closes; the apply form then
     // explains the wait instead of pretending places are open.
     applicationsOpen: true,
@@ -190,11 +193,6 @@ export const defaults = {
           domain: 'arena.callofcodesrw.com',
         },
       ],
-      partner: {
-        name: 'A1A',
-        text: 'The creative technology studio Call of Codes grew out of.',
-        href: links.a1a,
-      },
     },
   },
 
