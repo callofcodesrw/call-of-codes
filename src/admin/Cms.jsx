@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Icon from '../lib/icons'
-import { get, post, put } from '../lib/api'
+import { del, get, put } from '../lib/api'
 import { ICON_NAMES } from '../lib/icons'
 import { Area, Repeater, StringList, Text, Toggle } from './fields'
 import { Failed, Loading } from './Dashboard'
@@ -92,7 +92,7 @@ export default function Cms() {
     if (!window.confirm('Discard every saved edit and go back to the built-in content?')) return
     setSaving(true)
     try {
-      const payload = await post('/api/admin/content/reset', {})
+      const payload = await del('/api/admin/content')
       setDraft(payload.content)
       setDirty(false)
       setState((prev) => ({ ...prev, source: 'defaults' }))

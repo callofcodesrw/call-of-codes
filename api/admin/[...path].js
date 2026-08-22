@@ -17,7 +17,11 @@
  *   DELETE /api/admin/messages       { id }
  *   GET    /api/admin/content        the editable content document
  *   PUT    /api/admin/content        { content } — replaces the stored copy
- *   POST   /api/admin/content/reset  drop the stored copy, fall back to defaults
+ *   DELETE /api/admin/content        drop the stored copy, fall back to defaults
+ *
+ * Every route is one segment past this directory, deliberately: Vercel routes
+ * a single segment to a [...path] catch-all and 404s anything deeper, so a
+ * nested path would pass the tests and fail in production.
  */
 
 import { defaults, mergeContent } from '../../content/defaults.js'
@@ -64,8 +68,6 @@ export default handler(async (req, res) => {
       return collection(req, res, KEYS.messages, MESSAGE_STATUSES)
     case 'content':
       return content(req, res)
-    case 'content/reset':
-      return resetContent(req, res)
     default:
       throw new HttpError(404, 'No such admin endpoint.')
   }
@@ -229,8 +231,16 @@ async function collection(req, res, key, statuses) {
 
 /* ── Content ─────────────────────────────────────────────────────────────── */
 
+/**
+ * GET reads the document, PUT saves it, DELETE restores the defaults.
+ *
+ * The reset used to live at /api/admin/content/reset, which 404s on Vercel:
+ * the platform routes one path segment past the function's own directory to
+ * a [...path] catch-all, not two. Anything deeper has to be a method on an
+ * existing endpoint rather than a nested path.
+ */
 async function content(req, res) {
-  if (!allow(req, res, ['GET', 'PUT'])) return
+  if (!allow(req, res, ['GET', 'PUT', 'DELETE'])) return
 
   if (req.method === 'GET') {
     const stored = await store.read(KEYS.content, null)
@@ -243,6 +253,11 @@ async function content(req, res) {
   }
 
   if (!store.writable) throw new HttpError(503, READ_ONLY)
+
+  if (req.method === 'DELETE') {
+    await store.write(KEYS.content, null)
+    return json(res, 200, { ok: true, content: defaults, source: 'defaults' })
+  }
 
   const body = await readJson(req)
   if (!body.content || typeof body.content !== 'object' || Array.isArray(body.content)) {
@@ -257,9 +272,3 @@ async function content(req, res) {
   return json(res, 200, { ok: true, content: next, source: 'cms' })
 }
 
-async function resetContent(req, res) {
-  if (!allow(req, res, ['POST'])) return
-  if (!store.writable) throw new HttpError(503, READ_ONLY)
-  await store.write(KEYS.content, null)
-  return json(res, 200, { ok: true, content: defaults, source: 'defaults' })
-}

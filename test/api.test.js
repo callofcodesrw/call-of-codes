@@ -295,6 +295,48 @@ test('a signed-in admin sees real counts and can change a status', async () => {
   assert.equal(bogus.statusCode, 422, 'an unknown status is refused')
 })
 
+test('DELETE /api/admin/content restores the defaults', async () => {
+  const { store } = await import('../api/_lib/store.js')
+
+  const login = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'a-good-long-password' },
+  })
+  const cookies = login.getHeader('set-cookie').split(';')[0]
+
+  await call(admin, {
+    method: 'PUT',
+    url: '/api/admin/content',
+    query: { path: ['content'] },
+    cookies,
+    body: { content: { settings: { tagline: 'Temporarily something else' } } },
+  })
+
+  store._reset()
+  const edited = await call(content, { method: 'GET', url: '/api/content' })
+  assert.equal(edited.payload.source, 'cms')
+  assert.equal(edited.payload.content.settings.tagline, 'Temporarily something else')
+
+  // The reset is a METHOD on /content, not a nested /content/reset path.
+  // Vercel routes one segment past the function's directory to [...path],
+  // not two, so the nested form 404s in production while passing here.
+  const reset = await call(admin, {
+    method: 'DELETE',
+    url: '/api/admin/content',
+    query: { path: ['content'] },
+    cookies,
+  })
+  assert.equal(reset.statusCode, 200)
+  assert.equal(reset.payload.source, 'defaults')
+
+  store._reset()
+  const after = await call(content, { method: 'GET', url: '/api/content' })
+  assert.equal(after.payload.source, 'defaults')
+  assert.notEqual(after.payload.content.settings.tagline, 'Temporarily something else')
+})
+
 test('content saved through the CMS comes back from the public endpoint', async () => {
   const login = await call(admin, {
     method: 'POST',
@@ -321,9 +363,9 @@ test('content saved through the CMS comes back from the public endpoint', async 
   assert.equal(published.payload.source, 'cms')
 
   await call(admin, {
-    method: 'POST',
-    url: '/api/admin/content/reset',
-    query: { path: ['content', 'reset'] },
+    method: 'DELETE',
+    url: '/api/admin/content',
+    query: { path: ['content'] },
     cookies,
   })
   const afterReset = await call(content, { method: 'GET', url: '/api/content' })
