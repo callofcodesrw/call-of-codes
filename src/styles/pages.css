@@ -706,11 +706,19 @@
    actually arrive with ("is it real, and what will it cost me"); the panel
    below is for the person who wants the whole answer.                      */
 
+/* Two columns, not auto-fit. There are exactly four claims and the section is
+   narrow, so auto-fit lands on three-plus-an-orphan; 2×2 reads as a set. */
 .certs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
   margin-bottom: 1.1rem;
+}
+
+@media (max-width: 520px) {
+  .certs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .cert {

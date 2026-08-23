@@ -529,9 +529,13 @@
   box-shadow: 0 20px 44px -22px rgba(81, 32, 141, 0.6);
 }
 
-.edu__card--featured p,
-.edu__card--featured .edu__cta {
-  color: rgba(255, 255, 255, 0.9);
+/* Doubled class deliberately. `.edu__card--featured p` and `.edu__card p`
+   have identical specificity, and the base rule is declared later — so the
+   muted grey was winning and the body copy on the gradient was unreadable.
+   Raising specificity fixes it wherever the rules end up sitting. */
+.edu__card.edu__card--featured p,
+.edu__card.edu__card--featured .edu__cta {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .edu__card--featured .pill--indigo {
