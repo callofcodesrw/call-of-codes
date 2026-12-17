@@ -86,6 +86,7 @@ function routes() {
     ],
     ['/contact', 'Contact', 'Talk to Call of Codes about training, consulting, mentoring or building something. Kigali, Rwanda.', 0.7],
     ['/apply', 'Apply', 'Apply for a Call of Codes program, internship or training place in Kigali. Reviewed by a person, not a filter.', 0.9],
+    ['/terms', 'Terms, privacy and cookies', 'The Call of Codes terms: applying to a program, asking for a service, the assistant, how we use your data, and the one cookie this site sets.', 0.3],
   ]
 
   for (const program of defaults.programs.filter((item) => item.published)) {

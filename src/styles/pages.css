@@ -776,3 +776,130 @@
 .cert__detail .ticks {
   margin-top: 0.4rem;
 }
+
+/* ── Terms, privacy and cookies (/terms) ─────────────────────────────────── */
+
+.legal {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 0 0 clamp(4rem, 9vw, 7rem);
+  display: grid;
+  gap: 2.4rem;
+}
+
+@media (min-width: 900px) {
+  .legal {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .legal__toc {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+.legal__toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  counter-reset: part;
+}
+
+.legal__toc li {
+  counter-increment: part;
+}
+
+.legal__toc a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.legal__toc a::before {
+  content: counter(part, decimal-leading-zero) '  ';
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+.legal__toc a:hover {
+  color: var(--accent);
+}
+
+.legal__text {
+  max-width: 68ch;
+}
+
+.legal__part + .legal__part {
+  margin-top: 2.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+/* The header offsets a jumped-to section so the fixed nav doesn't cover it. */
+.legal__part {
+  scroll-margin-top: 6rem;
+}
+
+.legal__part h2 {
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  margin-bottom: 1rem;
+}
+
+.legal__part h3 {
+  font-size: 1.05rem;
+  margin: 1.6rem 0 0.6rem;
+}
+
+.legal__part p,
+.legal__part li {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.legal__part p + p {
+  margin-top: 0.9rem;
+}
+
+.legal__part ul {
+  margin: 0;
+  list-style: disc;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.legal__part strong {
+  color: var(--ink-1, var(--ink));
+}
+
+.legal__part a {
+  color: var(--accent);
+}
+
+.legal__part code {
+  font-size: 0.92em;
+}
+
+/* Footer: the legal links, beside the copyright line. */
+.sitefoot__legal {
+  display: flex;
+  gap: 1rem;
+}
+
+.sitefoot__legal a {
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
+.sitefoot__legal a:hover {
+  color: var(--accent);
+}
+
+.form__foot .form__fine a {
+  color: var(--accent);
+}

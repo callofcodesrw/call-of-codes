@@ -22,6 +22,7 @@ import Career from './pages/Career'
 import Roadmap from './pages/Roadmap'
 import Contact from './pages/Contact'
 import Apply from './pages/Apply'
+import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
 
 // The admin is a separate concern with its own chrome and its own weight —
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/apply" element={<Apply />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 

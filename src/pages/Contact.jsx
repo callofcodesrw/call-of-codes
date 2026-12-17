@@ -133,6 +133,9 @@ export default function Contact() {
                       className={state.status === 'sending' ? 'spin' : ''}
                     />
                   </button>
+                  <p className="form__fine">
+                    We use your message to answer you. See <Link to="/terms#privacy">how we handle your data</Link>.
+                  </p>
                 </div>
               </form>
             )}

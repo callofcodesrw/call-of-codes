@@ -261,7 +261,8 @@ export default function Apply() {
             </button>
             <p className="form__fine">
               We use what you send here to review your application and contact you about it.
-              Nothing more.
+              Nothing more. By applying you agree to our <Link to="/terms">terms</Link>, and to how
+              we use your data in <Link to="/terms#privacy">Your data</Link>.
             </p>
           </div>
         </form>

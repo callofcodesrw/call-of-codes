@@ -100,6 +100,12 @@ export default function Footer() {
           © {year} {settings.brand}. Built in {settings.location}.
         </p>
 
+        <nav className="sitefoot__legal" aria-label="Legal">
+          <Link to="/terms">Terms</Link>
+          <Link to="/terms#privacy">Privacy</Link>
+          <Link to="/terms#cookies">Cookies</Link>
+        </nav>
+
         {/* The parent company, stated once, where a company statement belongs. */}
         {settings.parent && (
           <a
