@@ -26,6 +26,18 @@ function config() {
   }
 }
 
+/**
+ * Who gets a copy of every email: MAIL_CC (comma-separated), by default
+ * callofcodesrw@gmail.com. Never the message's own recipient twice.
+ */
+export function copies(to) {
+  const already = String(to || '').toLowerCase().split(',').map((a) => a.trim())
+  return (process.env.MAIL_CC ?? 'callofcodesrw@gmail.com')
+    .split(',')
+    .map((a) => a.trim())
+    .filter((a) => a && !already.includes(a.toLowerCase()))
+}
+
 /** Where staff notifications land. Falls back to the sending account. */
 export function inbox() {
   return process.env.MAIL_TO || process.env.SMTP_USER || null
@@ -58,6 +70,7 @@ export async function send(message) {
     await mailer.sendMail({
       from: { name: FROM_NAME, address: process.env.SMTP_USER },
       to: message.to,
+      ...(copies(message.to).length ? { cc: copies(message.to) } : {}),
       subject: message.subject,
       text: message.text,
       html: message.html || wrap(message.subject, message.text),

@@ -113,7 +113,13 @@ export const store = {
     const checkedAt = new Date().toISOString()
     try {
       if (driver === 'blob') {
-        await commit(KEYS.diagnostic, { checkedAt })
+        // The same kind of save an application makes: read with an ETag, then
+        // write only if nobody changed it. A plain overwrite would pass even
+        // when that path is broken, which is exactly what hid the ETag bug.
+        await commit(KEYS.diagnostic, { checkedAt: 'seed' })
+        blobCache.delete(KEYS.diagnostic)
+        const saved = await mutate(KEYS.diagnostic, () => ({ checkedAt }))
+        if (!saved) return { ok: false, driver, error: lastError || 'A conditional save failed.' }
         blobCache.delete(KEYS.diagnostic)
         const back = (await snapshot(KEYS.diagnostic)).value
         if (back?.checkedAt !== checkedAt) return { ok: false, driver, error: 'A test record was written but could not be read back.' }
@@ -204,7 +210,14 @@ export const store = {
  * matching on the name string silently never fires.
  */
 let sdkPromise = null
-const sdk = () => (sdkPromise ||= import('@vercel/blob'))
+let sdkOverride = null
+const sdk = () => (sdkOverride ? Promise.resolve(sdkOverride) : (sdkPromise ||= import('@vercel/blob')))
+
+/** Tests only: stand in for `@vercel/blob`. `null` puts the real SDK back. */
+export function useBlobSdk(fake) {
+  sdkOverride = fake
+  blobCache.clear()
+}
 
 /** Returned by a mutator that decided there is nothing to do. */
 const ABORT = Symbol('abort')
@@ -253,25 +266,45 @@ async function mutate(key, mutator) {
 
 const pathFor = (key) => `${BLOB_PREFIX}${key}.json`
 
-/** Read a key, with its ETag, through a short in-process cache. */
+/**
+ * Read a key, with its ETag, through a short in-process cache.
+ *
+ * The ETag comes from `head()`, the Blob API's own record of the blob, which
+ * is what a conditional `put` compares against. It used to come from `get()`,
+ * whose ETag is the download response's header. That one does not match
+ * (a compressed download carries a changed ETag), so every conditional write
+ * failed with "Precondition failed: ETag mismatch" and no application was ever
+ * saved. `head()` runs first: if a write lands in between, the content we read
+ * is newer than the ETag, the conditional write fails, and mutate() retries.
+ * The other order could save over a newer list.
+ */
 async function snapshot(key) {
   const cached = blobCache.get(key)
   if (cached && Date.now() - cached.stamp < CACHE_MS) return cached
 
-  const { get, BlobNotFoundError } = await sdk()
+  const { get, head, BlobNotFoundError } = await sdk()
 
-  let result = null
+  let etag
   try {
-    // useCache: false — a save must be visible to the very next request, and
-    // the CDN copy can lag behind origin storage.
-    result = await get(pathFor(key), { access: 'private', useCache: false })
+    etag = (await head(pathFor(key))).etag
   } catch (err) {
     if (!(err instanceof BlobNotFoundError)) throw err
   }
 
+  let result = null
+  if (etag) {
+    try {
+      // useCache: false — a save must be visible to the very next request, and
+      // the CDN copy can lag behind origin storage.
+      result = await get(pathFor(key), { access: 'private', useCache: false })
+    } catch (err) {
+      if (!(err instanceof BlobNotFoundError)) throw err
+    }
+  }
+
   const entry =
     result && result.statusCode === 200
-      ? { value: JSON.parse(await new Response(result.stream).text()), etag: result.blob.etag }
+      ? { value: JSON.parse(await new Response(result.stream).text()), etag }
       : // Nothing written yet: fall back to the committed data.json, so a
         // fresh Blob store starts with the content that is in the repo
         // instead of an empty site. The first save moves it into the blob.
