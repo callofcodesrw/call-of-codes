@@ -46,7 +46,8 @@ export default handler(async (req, res) => {
   }
 
   const label = TOPIC_LABELS[kind]
-  const stored = await record('messages', message)
+  const saved = await record('messages', message)
+  const stored = saved.ok
 
   const staff = await notifyTeam({
     subject: `${label} — ${message.name}${message.organisation ? ` · ${message.organisation}` : ''}`,
@@ -62,6 +63,7 @@ export default handler(async (req, res) => {
     },
     replyTo: message.email,
     adminPath: '/admin/messages',
+    notSaved: saved.ok ? '' : saved.error,
   })
 
   await acknowledge({

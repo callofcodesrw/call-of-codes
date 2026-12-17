@@ -70,6 +70,8 @@ export default handler(async (req, res) => {
       return collection(req, res, KEYS.messages, MESSAGE_STATUSES)
     case 'content':
       return content(req, res)
+    case 'storage-check':
+      return storageCheck(req, res)
     default:
       throw new HttpError(404, 'No such admin endpoint.')
   }
@@ -115,6 +117,13 @@ async function logout(req, res) {
 }
 
 /* ── Dashboard ───────────────────────────────────────────────────────────── */
+
+/** Write a test record and read it back, so a broken store shows its real error. */
+async function storageCheck(req, res) {
+  if (!allow(req, res, ['POST'])) return
+  const result = await store.check()
+  return json(res, 200, { ok: true, check: result, writable: store.writable })
+}
 
 async function stats(req, res) {
   if (!allow(req, res, ['GET'])) return

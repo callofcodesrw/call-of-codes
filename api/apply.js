@@ -43,7 +43,8 @@ export default handler(async (req, res) => {
   const problem = validate(application)
   if (problem) return json(res, 422, { ok: false, ...problem })
 
-  const stored = await record('applications', application)
+  const saved = await record('applications', application)
+  const stored = saved.ok
 
   const staff = await notifyTeam({
     subject: `New application — ${application.name} · ${application.program}`,
@@ -63,6 +64,7 @@ export default handler(async (req, res) => {
     },
     replyTo: application.email,
     adminPath: '/admin/applications',
+    notSaved: saved.ok ? '' : saved.error,
   })
 
   await acknowledge({

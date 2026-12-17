@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../lib/icons'
-import { get } from '../lib/api'
+import { get, post } from '../lib/api'
 
 /**
  * Every figure on this page is counted from stored rows. When storage is not
@@ -114,6 +114,7 @@ export default function Dashboard() {
               <dd>{storage.configured ? storage.driver : 'not configured'}</dd>
             </div>
           </dl>
+          <StorageCheck />
           <Link className="panel__link" to="/admin/content">
             Edit content
             <Icon name="ArrowRight" size={14} />
@@ -225,6 +226,36 @@ export function Failed({ message }) {
     <div className="page page--center">
       <Icon name="AlertCircle" size={24} />
       <p>{message}</p>
+    </div>
+  )
+}
+
+/**
+ * Applications are emailed even when they cannot be stored, so an empty list
+ * here can mean a broken store. This writes a test record and reads it back
+ * on the live store, and shows the exact error when that fails.
+ */
+function StorageCheck() {
+  const [state, setState] = useState({ status: 'idle', check: null, error: '' })
+  const run = () => {
+    setState({ status: 'checking', check: null, error: '' })
+    post('/api/admin/storage-check', {})
+      .then((data) => setState({ status: 'done', check: data.check, error: '' }))
+      .catch((error) => setState({ status: 'done', check: null, error: error.message }))
+  }
+  const { check } = state
+  return (
+    <div className="storage-check" style={{ display: 'grid', gap: '0.5rem', marginTop: '1rem', justifyItems: 'start' }}>
+      <button type="button" className="btn btn--ghost" onClick={run} disabled={state.status === 'checking'}>
+        {state.status === 'checking' ? 'Testing storage…' : 'Test storage'}
+      </button>
+      {state.error && <p role="alert">Could not run the test: {state.error}</p>}
+      {check?.ok && <p role="status">Storage works ({check.driver}): a test record was saved and read back.</p>}
+      {check && !check.ok && (
+        <p role="alert">
+          Storage is not saving ({check.driver}). New applications only reach the team inbox. Error: {check.error}
+        </p>
+      )}
     </div>
   )
 }

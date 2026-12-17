@@ -51,6 +51,16 @@ export const KEYS = {
   content: 'content',
   applications: 'applications',
   messages: 'messages',
+  /** One small record that the admin "test storage" button writes and reads back. */
+  diagnostic: 'diagnostic',
+}
+
+/** The last storage error in this instance, so a failed save can say why
+ *  instead of only logging it where nobody looks. */
+let lastError = ''
+const remember = (err) => {
+  lastError = `${err?.constructor?.name && err.constructor.name !== 'Error' ? `${err.constructor.name}: ` : ''}${err?.message || String(err)}`
+  return lastError
 }
 
 /* ── Caches ──────────────────────────────────────────────────────────────── */
@@ -87,13 +97,45 @@ export const store = {
     return true
   },
 
+  get lastError() {
+    return lastError
+  },
+
+  /**
+   * Write one record and read it back, against the real backend. Returns the
+   * exact error when that fails, which is what an admin needs to fix it.
+   */
+  async check() {
+    const driver = this.driver
+    if (!this.writable) {
+      return { ok: false, driver, error: 'This deployment cannot write: no Blob store (or Redis) is connected, so data/data.json is read-only.' }
+    }
+    const checkedAt = new Date().toISOString()
+    try {
+      if (driver === 'blob') {
+        await commit(KEYS.diagnostic, { checkedAt })
+        blobCache.delete(KEYS.diagnostic)
+        const back = (await snapshot(KEYS.diagnostic)).value
+        if (back?.checkedAt !== checkedAt) return { ok: false, driver, error: 'A test record was written but could not be read back.' }
+        return { ok: true, driver }
+      }
+      const wrote = await this.write(KEYS.diagnostic, { checkedAt })
+      if (!wrote) return { ok: false, driver, error: lastError || 'The test write failed.' }
+      const back = await this.read(KEYS.diagnostic, null)
+      if (back?.checkedAt !== checkedAt) return { ok: false, driver, error: lastError || 'A test record was written but could not be read back.' }
+      return { ok: true, driver }
+    } catch (err) {
+      return { ok: false, driver, error: remember(err) }
+    }
+  },
+
   async read(key, fallback = null) {
     try {
       if (this.driver === 'blob') return (await snapshot(key)).value ?? fallback
       if (this.driver === 'redis') return (await kv('GET', key)) ?? fallback
       return (await loadFile())[key] ?? fallback
     } catch (err) {
-      console.error('[store] read', key, err?.message)
+      console.error('[store] read', key, remember(err))
       return fallback
     }
   },
@@ -108,7 +150,7 @@ export const store = {
       await saveFile(data)
       return true
     } catch (err) {
-      console.error('[store] write', key, err?.message)
+      console.error('[store] write', key, remember(err))
       return false
     }
   },
@@ -193,7 +235,7 @@ async function mutate(key, mutator) {
       const { BlobPreconditionFailedError } = await sdk()
       const contended = err instanceof BlobPreconditionFailedError
       if (!contended || attempt === WRITE_ATTEMPTS) {
-        console.error('[store] mutate', key, err?.message)
+        console.error('[store] mutate', key, remember(err))
         return false
       }
       // Someone wrote between our read and our write. Drop the stale

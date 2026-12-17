@@ -414,3 +414,45 @@ test('content saved through the CMS comes back from the public endpoint', async 
   const afterReset = await call(content, { method: 'GET', url: '/api/content' })
   assert.equal(afterReset.payload.source, 'defaults')
 })
+
+/* ── A submission that cannot be stored says so ──────────────────────────── */
+
+test('record() reports why a submission was not kept', async () => {
+  const { record } = await import('../api/_lib/submissions.js')
+  assert.deepEqual(await record('applications', { id: 'app_ok', createdAt: new Date().toISOString() }), { ok: true })
+
+  process.env.VERCEL = '1'
+  try {
+    const result = await record('applications', { id: 'app_lost' })
+    assert.equal(result.ok, false)
+    assert.match(result.error, /read-only/)
+  } finally {
+    delete process.env.VERCEL
+  }
+})
+
+test('an admin can test storage, and a broken store returns its error', async () => {
+  const login = await call(admin, {
+    method: 'POST',
+    url: '/api/admin/login',
+    query: { path: ['login'] },
+    body: { email: 'boss@callofcodesrw.com', password: 'a-good-long-password' },
+  })
+  const cookies = login.getHeader('set-cookie').split(';')[0]
+
+  const works = await call(admin, { method: 'POST', url: '/api/admin/storage-check', query: { path: ['storage-check'] }, cookies, body: {} })
+  assert.equal(works.statusCode, 200)
+  assert.equal(works.payload.check.ok, true, 'a writable store saves and reads back the test record')
+
+  process.env.VERCEL = '1'
+  try {
+    const broken = await call(admin, { method: 'POST', url: '/api/admin/storage-check', query: { path: ['storage-check'] }, cookies, body: {} })
+    assert.equal(broken.payload.check.ok, false)
+    assert.match(broken.payload.check.error, /cannot write/)
+  } finally {
+    delete process.env.VERCEL
+  }
+
+  const anonymous = await call(admin, { method: 'POST', url: '/api/admin/storage-check', query: { path: ['storage-check'] }, body: {} })
+  assert.equal(anonymous.statusCode, 401, 'only a signed-in admin can run it')
+})
