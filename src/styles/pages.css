@@ -879,6 +879,12 @@
 
 .legal__part a {
   color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal__part a:hover {
+  color: var(--ink);
 }
 
 .legal__part code {
@@ -900,6 +906,12 @@
   color: var(--accent);
 }
 
-.form__foot .form__fine a {
+.form__fine a {
   color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.form__fine a:hover {
+  color: var(--ink);
 }

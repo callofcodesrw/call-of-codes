@@ -15,7 +15,7 @@ export default function Programs() {
   useSeo({
     title: 'Programs',
     description:
-      'Project-based programs from Year 4 foundations through Year 6, university project support and professional internships — on-site in Kigali and online.',
+      'Project-based programs from Year 4 foundations through Year 6, university project support and the Industrial Attachment Program — on-site in Kigali and online.',
     path: '/programs',
   })
 

@@ -61,7 +61,7 @@ export default function Internship() {
         title="A placement where you actually build something"
         lede="Call of Codes runs project-based training and supervised technology placements. You work on real briefs, you are reviewed by working engineers, and you leave with the paperwork and the portfolio."
       >
-        <Button to="/apply?program=Professional%20Internship" variant="primary" size="lg">
+        <Button to="/apply?program=Industrial%20Attachment%20Program" variant="primary" size="lg">
           Start your journey
         </Button>
         <Button to="/programs" variant="ghost" size="lg">
@@ -144,7 +144,7 @@ export default function Internship() {
       <Cta
         title="Join the next program"
         lede="Places are limited by how many people we can supervise properly, so applications close when the cohort is full."
-        primary={{ label: 'Apply now', to: '/apply?program=Professional%20Internship' }}
+        primary={{ label: 'Apply now', to: '/apply?program=Industrial%20Attachment%20Program' }}
         secondary={{ label: 'Ask a question', to: '/contact' }}
       />
     </>

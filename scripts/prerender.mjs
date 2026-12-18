@@ -33,7 +33,7 @@ function routes() {
     [
       '/programs',
       'Programs',
-      'Project-based programs from Year 4 foundations through Year 6, university project support and professional internships — on-site in Kigali and online.',
+      'Project-based programs from Year 4 foundations through Year 6, university project support and the Industrial Attachment Program — on-site in Kigali and online.',
       0.9,
     ],
     [
@@ -81,7 +81,7 @@ function routes() {
     [
       '/roadmap',
       'The Roadmap',
-      'The full Call of Codes roadmap: Year 4 frontend foundations, Year 5 backend stack, Year 6 projects and exams, university project support and professional internships.',
+      'The full Call of Codes roadmap: Year 4 frontend foundations, Year 5 backend stack, Year 6 projects and exams, university project support and the Industrial Attachment Program.',
       0.8,
     ],
     ['/contact', 'Contact', 'Talk to Call of Codes about training, consulting, mentoring or building something. Kigali, Rwanda.', 0.7],

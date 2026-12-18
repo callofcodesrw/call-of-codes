@@ -319,7 +319,7 @@ export const defaults = {
     {
       slug: 'internship-program',
       level: 'Internship',
-      title: 'Professional Internship',
+      title: 'Industrial Attachment Program',
       summary:
         'A supervised placement where you work on real briefs, with the paperwork your school actually requires.',
       duration: '4–12 weeks',
