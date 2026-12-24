@@ -54,7 +54,7 @@ export const defaults = {
     parent: {
       name: 'A1A',
       href: links.a1a,
-      line: 'Powered by A1A®',
+      line: 'Call of Codes is part of A1A',
     },
 
     // Flip to false from /admin when a cohort closes; the apply form then

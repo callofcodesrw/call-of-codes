@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Wordmark } from './Logo'
 import Icon from '../lib/icons'
 import { useContent } from '../lib/content'
+import { A1A_LINKS, brandLine, copyrightYears } from '../legal/a1a-legal.js'
 
 const COLUMNS = [
   {
@@ -35,7 +36,6 @@ const COLUMNS = [
 
 export default function Footer() {
   const { settings } = useContent()
-  const year = new Date().getFullYear()
 
   return (
     <footer className="sitefoot">
@@ -96,27 +96,23 @@ export default function Footer() {
       </div>
 
       <div className="sitefoot__base">
+        {/* The A1A footer lines (src/legal/a1a-legal.js), the same on every A1A
+            site. The parent company is stated once, in the copyright line. */}
         <p>
-          © {year} {settings.brand}. Built in {settings.location}.
+          Copyright © {copyrightYears()}{' '}
+          <a className="sitefoot__parent" href={settings.parent?.href ?? 'https://aba1.art'} target="_blank" rel="noopener noreferrer">
+            A1A®
+          </a>
+          . All rights reserved. {brandLine('callofcodes')}
         </p>
 
         <nav className="sitefoot__legal" aria-label="Legal">
           <Link to="/terms">Terms</Link>
           <Link to="/terms#privacy">Privacy</Link>
           <Link to="/terms#cookies">Cookies</Link>
+          <Link to="/contact">Help</Link>
+          <a href={A1A_LINKS.company} target="_blank" rel="noopener noreferrer">Company</a>
         </nav>
-
-        {/* The parent company, stated once, where a company statement belongs. */}
-        {settings.parent && (
-          <a
-            className="sitefoot__parent"
-            href={settings.parent.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {settings.parent.line}
-          </a>
-        )}
 
         <div className="sitefoot__social">
           {settings.social.map((entry) => (

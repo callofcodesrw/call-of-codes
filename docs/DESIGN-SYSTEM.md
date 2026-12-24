@@ -231,8 +231,10 @@ to achieve that:
 4. **One gradient per viewport.**
 5. **Use the same wordmark**, not the text "Call of Codes" set in a font. Assets
    are in `src/assets/`.
-6. **Match the footer line** — `Powered by A1A®` — exactly. It is a legal
-   attribution, not a tagline, and it belongs in the footer only.
+6. **Match the footer lines** exactly: `Copyright © 2026 A1A®. All rights
+   reserved.` then the brand line, such as `Call of Codes™ is part of A1A.`
+   Both come from `src/legal/a1a-legal.js`, the same file on every A1A site.
+   They are a legal statement, not a tagline, and belong in the footer only.
 7. **Copy the tone**, which is the part people forget: short sentences, concrete
    nouns, British spelling, no exclamation marks, and never a promise the
    organisation has not made.

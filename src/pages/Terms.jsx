@@ -77,7 +77,7 @@ export default function Terms() {
         <div className="legal__text">
           <section className="legal__part" aria-label="About these terms">
             <p>
-              Call of Codes™ (callofcodesrw.com) is run by A1A® (TIN 156006528) in Kigali, Rwanda. When you use this
+              Call of Codes™ (callofcodesrw.com) is A1A, trading as Call of Codes (TIN 156006528), in Kigali, Rwanda. When you use this
               site, apply to a program or send us a request, you agree to the{' '}
               <a href={MASTER} target="_blank" rel="noopener noreferrer">
                 A1A Master Agreement
@@ -140,11 +140,11 @@ export default function Terms() {
             <ul>
               <li>
                 The chat on this site is an AI assistant. It answers from this site&apos;s own content, through
-                OpenRouter and the AI model it routes to. It can be wrong: check anything important with us before you
+                an AI model provider. It can be wrong: check anything important with us before you
                 rely on it.
               </li>
               <li>
-                What you type is sent to OpenRouter and that model to produce the answer. We don&apos;t save the
+                What you type is sent to the AI model provider to produce the answer. We don&apos;t save the
                 conversation. Don&apos;t type passwords, ID numbers, health details or anything you would not want an
                 AI provider to process.
               </li>
@@ -187,7 +187,7 @@ export default function Terms() {
                 the topic and your message. We use them to answer you.
               </li>
               <li>
-                <strong>Staff on /admin:</strong> the email they sign in with, to keep the admin area to our team.
+                <strong>Staff:</strong> the email they sign in with, to keep the team area to our team.
               </li>
             </ul>
             <p>
@@ -196,15 +196,12 @@ export default function Terms() {
             </p>
             <h3>Who processes it for us</h3>
             <ul>
-              <li>Vercel: hosting, and storing applications and messages (Vercel Blob).</li>
-              <li>Google: the Gmail inboxes our emails are sent from and received in, and the fonts on this site.</li>
-              <li>OpenRouter and the AI model it routes to: the assistant, only for what you type into it.</li>
-              <li>GitHub: our code and the site&apos;s content. Your applications and messages are not stored there.</li>
+              <li>Our hosting provider: the site, and storing applications and messages.</li>
+              <li>Our email provider: the inboxes our emails are sent from and received in.</li>
+              <li>Google: the fonts on this site.</li>
+              <li>An AI model provider: the assistant, only for what you type into it.</li>
             </ul>
-            <p>
-              Some of these providers keep data outside Rwanda. We use them under the safeguards in Part D of the
-              Master Agreement.
-            </p>
+            <p>Some of these providers keep data outside Rwanda.</p>
             <h3>Your rights</h3>
             <p>
               You can ask to see the data we hold about you, correct it, or have it deleted. Write to{' '}
@@ -215,8 +212,8 @@ export default function Terms() {
 
           <Part id="cookies" title="Cookies">
             <p>
-              This site sets one cookie, and only for our staff: <code>coc_admin</code> keeps a team member signed in to
-              /admin for up to 12 hours. It is needed for the admin area to work, so it doesn&apos;t ask for consent.
+              This site sets one cookie, and only for our staff: it keeps a team member signed in to the team area for up
+              to 12 hours. It is needed for the team area to work, so it doesn&apos;t ask for consent.
             </p>
             <p>
               Visitors get no cookies from us: no analytics, no advertising and no tracking pixels. Your browser does
