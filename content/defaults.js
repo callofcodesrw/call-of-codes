@@ -29,7 +29,7 @@ export const defaults = {
     // Public-facing contact — a real, monitored mailbox. The account that
     // actually sends the site's mail is a server-side credential and is never
     // shown here or returned by the API.
-    email: 'callofcodesarmy@gmail.com',
+    email: 'callofcodesrw@gmail.com',
     phone: '+250 793 754 490',
     whatsapp: '250793754490',
     location: 'Kigali, Rwanda',
