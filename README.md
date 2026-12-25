@@ -1,13 +1,16 @@
 # Call of Codes
 
 The main platform for **Call of Codes** — project-based technology training,
-consulting, mentoring and software development, from Kigali.
+consulting, mentoring and software development, from Kigali. Its programmes include
+the **Industrial Attachment Program**.
+
+Call of Codes is A1A trading as Call of Codes.
 
 > The brand is **Call of Codes**. The `s` is part of the name.
 
 | | |
 | --- | --- |
-| Production | <https://callofcodesrw.com> |
+| Production | <https://www.callofcodesrw.com> |
 | Education platform | <https://edtech.callofcodesrw.com> |
 | Career / Arena | <https://arena.callofcodesrw.com> |
 | A1A | <https://aba1.art> |
@@ -22,7 +25,7 @@ the design system is six stylesheets built on the brand tokens.
 content/defaults.js   the entire site as one data object — the CMS edits a copy
 src/                  the site: pages, components, styles
   admin/              the protected dashboard and CMS
-api/                  serverless functions (content, apply, contact, admin)
+api/                  serverless functions (content, apply, contact, chat, admin)
 scripts/prerender.mjs post-build SEO pass: per-route HTML, sitemap, robots
 edtech/               the standalone Netlify placeholder page
 ```
@@ -33,7 +36,7 @@ edtech/               the standalone Netlify placeholder page
 npm install
 npm run dev        # http://localhost:5173 — the API runs too, via a Vite plugin
 npm run build      # production build + prerender
-npm test           # lint + 49 API tests
+npm test           # lint + 61 tests
 npm run e2e        # 48 layout checks, 16 routes x 3 viewports, real Chrome
 npm run e2e:admin  # 72 checks — clicks through the whole admin, real Chrome
 npm run lint
@@ -117,7 +120,7 @@ Vite inlines into the browser bundle.
 Generate a password hash — the plain password is never stored anywhere:
 
 ```bash
-npm run hash-password -- "a long password"
+node scripts/hash-password.mjs "a long password"
 ```
 
 The site degrades honestly. Read-only deployment: submissions are still emailed
@@ -136,8 +139,11 @@ site and never returned by the API. The address shown to visitors is
 
 **Vercel** — the repo is already shaped for it (`vercel.json`: Vite build,
 `dist` output, SPA rewrites that exclude `/api`, security headers and a CSP).
-Add the environment variables above, then deploy. Four serverless functions are
+Add the environment variables above, then deploy. Five serverless functions are
 created, well under the plan limit.
+
+**A push to `main` does not deploy this site**: the project has no Git link. Release
+from a clean `main` with `vercel deploy --prod`.
 
 **The education placeholder** — see [`edtech/README.md`](edtech/README.md).
 One HTML file, drag-and-drop onto Netlify.
