@@ -6,6 +6,7 @@ import Footer from './components/Footer'
 import Chat from './components/Chat'
 import Icon from './lib/icons'
 import { ContentProvider } from './lib/content'
+import { holdAtSection } from './lib/holdAtSection'
 
 import Home from './pages/Home'
 import About from './pages/About'
@@ -102,8 +103,7 @@ function ScrollToTop() {
 
   useEffect(() => {
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
-      return
+      return holdAtSection(hash.slice(1))
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname, hash])
